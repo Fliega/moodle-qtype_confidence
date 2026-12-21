@@ -2,6 +2,14 @@
 
 All notable changes to this plugin are documented here.
 
+## 0.2.0
+
+- Backup and restore of confidence questions, including answer feedback files and student attempts. Unchanged questions
+  are reused on restore.
+- Upgrade step that repairs tables left by development builds, keeping their rows. The old table is kept until the
+  plugin is uninstalled.
+- Uninstalling removes the saved defaults of teachers.
+
 ## 0.1.0
 
 - New question type that combines a short answer with a confidence choice. Four answer modes: text with wildcards,

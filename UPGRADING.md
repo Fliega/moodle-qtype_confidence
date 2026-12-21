@@ -2,6 +2,16 @@
 
 Notes for developers and site administrators moving between versions of Confidence.
 
+## 0.2.0
+
+- The upgrade compares the tables with `db/install.xml`. A table that lacks fields is renamed to
+  `qtype_confidence_old_<name>`, created again and filled with the old rows. Check the notices of the upgrade; the old
+  tables are dropped when the plugin is uninstalled.
+- Backups use the elements `confidence` (options) and `qconf_answers/qconf_answer` below
+  `plugin_qtype_confidence_question`. Fields follow the column order of `install.xml`.
+- `qtype_confidence::build_options()` and `qtype_confidence::clean_answer()` are public, so restores clean values like
+  the editing form.
+
 ## 0.1.0
 
 First release. No upgrade steps.

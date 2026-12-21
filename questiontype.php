@@ -87,12 +87,13 @@ class qtype_confidence extends question_type {
     /**
      * Builds the options row from form or import data.
      *
-     * Settings that the chosen answer mode does not use are stored empty.
+     * Settings that the chosen answer mode does not use are stored empty. Restores use this too,
+     * so that values from a backup are bounded like form data.
      *
      * @param stdClass $question Form or import data.
      * @return stdClass Row without id.
      */
-    protected function build_options(stdClass $question): stdClass {
+    public function build_options(stdClass $question): stdClass {
         $pick = fn(string $field, array $allowed): string =>
             in_array($question->$field ?? null, $allowed, true) ? $question->$field : $allowed[0];
         $mode = $pick('answermode', answer_evaluator::MODES);
@@ -207,7 +208,7 @@ class qtype_confidence extends question_type {
      * @param string $mode Answer mode.
      * @return string
      */
-    protected function clean_answer(string $text, string $mode): string {
+    public function clean_answer(string $text, string $mode): string {
         if ($mode === answer_evaluator::NUMERICAL && $text !== '*') {
             $number = answer_evaluator::parse_number($text);
             return $number === null ? $text : (string)$number;

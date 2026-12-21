@@ -10,8 +10,7 @@ A question type for Moodle in which students give a short answer and say how sur
 Moodle can already ask for certainty, but only for a whole quiz at once. With `qtype_confidence` you choose it per question,
 next to any other question type, and decide what confidence is worth.
 
-> This is an early development version (alpha). Course backup is not supported yet: backups do not contain the settings and
-> answers of confidence questions. Use Moodle XML to move questions.
+> This is an early development version (alpha). Test it on a staging site before using it in real exams.
 
 ## Answer modes
 
@@ -58,6 +57,12 @@ negative marks if overconfidence should cost something. That works with deferred
 The plugin adds no capabilities and no web services; the question bank permissions of Moodle apply. It stores the last used
 form defaults of an author as user preferences, which the privacy provider exports. Answers are stored by the question
 engine of Moodle.
+
+## Backup and restore
+
+Course and activity backups contain the settings, accepted answers, answer feedback files and hints of confidence
+questions, and student attempts when user data is included. On restore, questions that already exist unchanged on the site
+are reused instead of copied. Values in an edited backup file are checked like form input.
 
 ## Limitations
 

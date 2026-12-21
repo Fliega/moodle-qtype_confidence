@@ -158,4 +158,7 @@ $string['units_help'] = 'One unit per line as "unit = multiplier". Start with th
 The multiplier says how many of the unit make one base unit, as in the numerical question type. If the answer is given in W, enter:
 
 W = 1<br />kW = 0.001';
+$string['upgradefieldsadded'] = 'Table {$a->table} was missing fields ({$a->fields}). They were added with their default values.';
+$string['upgradetablecreated'] = 'Table {$a} was missing and has been created.';
+$string['upgradetablerebuilt'] = 'Table {$a->table} was missing fields ({$a->fields}) from an earlier build. It was rebuilt and {$a->rows} records were copied into it. The old table is kept as {$a->legacy} until the plugin is uninstalled.';
 $string['usecase'] = 'Case sensitive';
