@@ -41,6 +41,21 @@ stretched between the lowest and the highest multiplier. A wrong answer given wi
 By default all multipliers are scaled so that the best outcome is the full mark, and marks never go below zero. Allow
 negative marks if overconfidence should cost something. That works with deferred and immediate feedback.
 
+## Calibration analytics and coaching
+
+Every answer falls into one of four groups: mastery (sure and right), blind spot (sure but wrong), hesitant (right but
+unsure) and aware (unsure and wrong). An answer counts as sure from 50% confidence and as right from half marks.
+
+- **Coaching tip.** The feedback in the review names the group of the answer and gives the student a short tip. It can be
+  turned off under *Show coaching tip* in the plugin settings.
+- **Confidence calibration page.** Teachers who can view quiz reports find *Confidence calibration* in the course
+  navigation, under *More* when space is short. It shows, for one quiz at a time, the share of answers in each group, mean
+  correctness against mean confidence, a verdict per question and a recommended next step. Only finished attempts count,
+  previews do not. Results are cached and rebuilt when attempts change; *Refresh* rebuilds them at once.
+
+The course link appears when a quiz in the course contains a confidence question directly. A quiz that draws confidence
+questions only at random can still be opened from the quiz menu on the page.
+
 ## Requirements
 
 - Moodle 4.5 LTS to 5.3, with the PHP version that Moodle release needs.
@@ -54,9 +69,10 @@ negative marks if overconfidence should cost something. That works with deferred
 
 ## Capabilities, web services and privacy
 
-The plugin adds no capabilities and no web services; the question bank permissions of Moodle apply. It stores the last used
+The plugin adds no capabilities and no web services; the question bank permissions of Moodle apply, and the calibration
+page needs `mod/quiz:viewreports`. Viewing it logs a *Confidence calibration viewed* event. The plugin stores the last used
 form defaults of an author as user preferences, which the privacy provider exports. Answers are stored by the question
-engine of Moodle.
+engine of Moodle; the cached calibration reports hold totals only, no user data.
 
 ## Backup and restore
 

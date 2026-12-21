@@ -144,4 +144,22 @@ final class question_test extends \advanced_testcase {
         $slider = helper::make('text', ['confidenceui' => 'slider']);
         $this->assertNotNull($question->validate_can_regrade_with_other_version($slider));
     }
+
+    /**
+     * Summaries turn back into responses, so generators can submit them.
+     */
+    public function test_un_summarise_response(): void {
+        $text = helper::make('text');
+        $response = ['answer' => 'photosynthesis', 'confidence' => '3'];
+        $this->assertSame($response, $text->un_summarise_response($text->summarise_response($response)));
+        $this->assertSame(['answer' => 'osmosis', 'confidence' => '2'], $text->un_summarise_response('osmosis [2]'));
+        $this->assertSame(['answer' => 'osmosis'], $text->un_summarise_response('osmosis'));
+
+        $multi = helper::make('multiblank');
+        $response = ['answer' => 'pneumonia', 'answer2' => 'rest', 'confidence' => '1'];
+        $this->assertSame($response, $multi->un_summarise_response($multi->summarise_response($response)));
+
+        $slider = helper::make('numerical');
+        $this->assertSame(['answer' => '9.81', 'confidence' => '80'], $slider->un_summarise_response('9.81 [80%]'));
+    }
 }

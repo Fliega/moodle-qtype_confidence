@@ -2,6 +2,12 @@
 
 Notes for developers and site administrators moving between versions of Confidence.
 
+## 0.3.0
+
+- No database changes. New cache definition `qtype_confidence/calibration` (application cache, key = quiz id), new hook
+  callback for `\core\hook\navigation\secondary_extend` and new setting `qtype_confidence/showcoaching` (default on).
+- `\qtype_confidence\local\calibration_report::for_quiz()` returns the calibration totals of a quiz for other reports.
+
 ## 0.2.0
 
 - The upgrade compares the tables with `db/install.xml`. A table that lacks fields is renamed to

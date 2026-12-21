@@ -42,6 +42,14 @@ final class calibration_helper {
     /** @var string[] All groups. */
     public const ALL = [self::MASTERY, self::BLINDSPOT, self::HESITANT, self::AWARE];
 
+    /** @var array<string, string> Bootstrap colour of each group. */
+    public const TONES = [
+        self::MASTERY => 'success',
+        self::BLINDSPOT => 'danger',
+        self::HESITANT => 'warning',
+        self::AWARE => 'info',
+    ];
+
     /** @var float Probability and correctness from which an attempt counts as confident and as right. */
     private const THRESHOLD = 0.5;
 

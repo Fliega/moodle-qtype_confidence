@@ -209,6 +209,41 @@ class qtype_confidence_question extends question_graded_automatically {
         return $confidence === null ? $summary : $summary . ' [' . $this->scale->label($confidence) . ']';
     }
 
+    #[\Override]
+    public function un_summarise_response(string $summary) {
+        $confidence = null;
+        if (preg_match('/^(.*) \[([^\]]+)\]$/s', $summary, $matches)) {
+            [, $summary, $confidence] = $matches;
+        }
+        $response = [];
+        $fields = $this->get_answer_fields();
+        $texts = count($fields) > 1 ? explode('; ', $summary, count($fields)) : [$summary];
+        foreach ($fields as $blankno => $field) {
+            $text = $texts[$blankno - 1] ?? '';
+            $prefix = isset($this->blanklabels[$blankno]) ? $this->blanklabels[$blankno] . ': ' : '';
+            $response[$field] = $prefix !== '' && str_starts_with($text, $prefix) ? substr($text, strlen($prefix)) : $text;
+        }
+        if ($confidence !== null) {
+            $response['confidence'] = (string)$this->parse_confidence_label($confidence);
+        }
+        return $response;
+    }
+
+    /**
+     * Confidence value from its label, its number or a percentage.
+     *
+     * @param string $label Label as shown by {@see summarise_response()}.
+     * @return int|null Null when nothing matches.
+     */
+    protected function parse_confidence_label(string $label): ?int {
+        foreach ($this->scale->values() as $value) {
+            if ($this->scale->label($value) === $label) {
+                return $value;
+            }
+        }
+        return $this->scale->parse(rtrim($label, '%'));
+    }
+
     /**
      * Plain text of the answer without the confidence.
      *

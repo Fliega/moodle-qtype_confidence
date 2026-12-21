@@ -63,4 +63,16 @@ if ($ADMIN->fulltree) {
         new lang_string('requireconfidence_desc', 'qtype_confidence'),
         1
     ));
+
+    $settings->add(new admin_setting_heading(
+        'qtype_confidence/reviewheading',
+        new lang_string('settingsreview', 'qtype_confidence'),
+        ''
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'qtype_confidence/showcoaching',
+        new lang_string('showcoaching', 'qtype_confidence'),
+        new lang_string('showcoaching_desc', 'qtype_confidence'),
+        1
+    ));
 }

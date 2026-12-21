@@ -25,6 +25,8 @@
 
 declare(strict_types=1);
 
+use qtype_confidence\evaluator\calibration_helper;
+
 /**
  * Generates the output for confidence questions.
  *
@@ -176,7 +178,31 @@ class qtype_confidence_renderer extends qtype_renderer {
                 ));
             }
         }
-        return $output;
+        return $output . $this->coaching($qa);
+    }
+
+    /**
+     * Tip on how well the student judged their own answer.
+     *
+     * @param question_attempt $qa Question attempt.
+     * @return string Empty when coaching is off or there is no answer.
+     */
+    protected function coaching(question_attempt $qa): string {
+        $question = $qa->get_question();
+        $response = $qa->get_last_qt_data();
+        if (get_config('qtype_confidence', 'showcoaching') === '0' || !$question->is_gradable_response($response)) {
+            return '';
+        }
+        $group = $question->get_calibration($response);
+        $heading = html_writer::div(
+            get_string('coachheading', 'qtype_confidence', get_string('calibration' . $group, 'qtype_confidence')),
+            'fw-semibold'
+        );
+        return html_writer::div(
+            $heading . html_writer::div(get_string('coach' . $group, 'qtype_confidence')),
+            'qconf-coach mt-2 p-2 border-start border-3 bg-body-tertiary border-' . calibration_helper::TONES[$group],
+            ['data-qconf-calibration' => $group]
+        );
     }
 
     #[\Override]

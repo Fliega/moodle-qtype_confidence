@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are documented here.
 
+## 0.3.0
+
+- Confidence calibration page for teachers: share of answers per calibration group, correctness against confidence, a
+  verdict per question and a recommended next step for each quiz. Linked from the course navigation and cached.
+- Coaching tip in the review feedback that names the calibration group of the answer. Can be turned off in the settings.
+- Event when a teacher views the calibration of a quiz.
+
 ## 0.2.0
 
 - Backup and restore of confidence questions, including answer feedback files and student attempts. Unchanged questions

@@ -110,4 +110,20 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->check_current_state(question_state::$gradedright);
         $this->check_current_mark(2);
     }
+
+    /**
+     * The review tells the student which calibration group the answer is in, unless coaching is off.
+     */
+    public function test_coaching(): void {
+        $this->start_attempt_at_question(helper::make('text'), 'deferredfeedback', 1);
+        $this->process_submission(['answer' => 'osmosis', 'confidence' => '3']);
+        $this->finish();
+        $this->render();
+        $this->assertStringContainsString('data-qconf-calibration="blindspot"', $this->currentoutput);
+        $this->assertStringContainsString(get_string('coachblindspot', 'qtype_confidence'), $this->currentoutput);
+
+        set_config('showcoaching', 0, 'qtype_confidence');
+        $this->render();
+        $this->assertStringNotContainsString('data-qconf-calibration', $this->currentoutput);
+    }
 }
