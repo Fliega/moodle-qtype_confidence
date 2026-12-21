@@ -31,6 +31,7 @@ use qtype_confidence\grading\scorer;
 use qtype_confidence\local\payoff;
 use qtype_confidence\local\scale;
 use qtype_confidence\local\unit_config;
+use qtype_confidence\output\payoff_simulator;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -64,6 +65,7 @@ class qtype_confidence_edit_form extends question_edit_form {
         $this->add_confidence_settings($mform);
         $this->add_custom_payoffs($mform);
         $this->add_quadratic_settings($mform);
+        $this->add_simulator($mform);
         $this->add_interactive_settings();
     }
 
@@ -250,6 +252,20 @@ class qtype_confidence_edit_form extends question_edit_form {
             $mform->hideIf($name, 'gradingmethod', 'neq', scorer::BRIER);
         }
         $mform->hideIf('briermin', 'doubtcredit', 'eq', 0);
+    }
+
+    /**
+     * Adds the live payoff preview.
+     *
+     * @param MoodleQuickForm $mform Form.
+     */
+    private function add_simulator(MoodleQuickForm $mform): void {
+        global $PAGE;
+        $output = $PAGE->get_renderer('core');
+        $context = (new payoff_simulator())->export_for_template($output);
+        $html = $output->render_from_template('qtype_confidence/payoff_simulator', $context);
+        $mform->addElement('static', 'payoffsimulator', get_string('payoffsimulator', 'qtype_confidence'), $html);
+        $PAGE->requires->js_call_amd('qtype_confidence/author_simulator', 'init', [$context['id']]);
     }
 
     #[\Override]

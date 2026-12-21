@@ -1,0 +1,95 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_confidence/confidence_selector
+
+    Confidence levels or percentage of a confidence question, with the marks at stake.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * data-qconf-selector - Root, with data-qconf-outcomes, data-qconf-pilltemplate and data-qconf-none.
+    * data-qconf-pill - Risk pill.
+    * data-qconf-range, data-qconf-number - Slider and the percentage input it controls.
+
+    Context variables required for this template:
+    * id - Id of the root.
+    * name - Name of the response variable.
+    * legend - Question asked.
+    * readonly - Whether the choice can no longer change.
+    * slider - Whether a percentage is asked instead of a level.
+    * outcomes - JSON of the right and wrong outcome per confidence value.
+    * pilltemplate - Text of the risk pill with {right} and {wrong}.
+    * none - Text of the risk pill before a choice.
+    * pill - Current text of the risk pill.
+    * value, rangevalue, sliderlabel - Percentage, slider position and slider label (slider only).
+    * hint, levels - Keyboard hint and the levels with value, id, label and checked (levels only).
+
+    Example context (json):
+    {
+        "id": "q1:1_confidence_qconf",
+        "name": "q1:1_confidence",
+        "legend": "How sure are you?",
+        "readonly": false,
+        "slider": false,
+        "outcomes": "{\"1\":[\"+0.5 marks\",\"0 marks\"],\"2\":[\"+0.75 marks\",\"0 marks\"],\"3\":[\"+1 marks\",\"0 marks\"]}",
+        "pilltemplate": "If right: {right} | If wrong: {wrong}",
+        "none": "Choose how sure you are to see what you can gain or lose.",
+        "pill": "If right: +1 marks | If wrong: 0 marks",
+        "hint": "Use the arrow keys or the number keys 1 to 3 to choose.",
+        "levels": [
+            {"value": 1, "id": "q1:1_confidence1", "label": "Low (guessing)", "checked": false},
+            {"value": 2, "id": "q1:1_confidence2", "label": "Medium (fairly sure)", "checked": false},
+            {"value": 3, "id": "q1:1_confidence3", "label": "High (certain)", "checked": true}
+        ]
+    }
+}}
+{{#slider}}
+<div class="qconf-confidence qconf-confidence-slider mb-2" id="{{id}}" data-qconf-selector data-qconf-outcomes="{{outcomes}}" data-qconf-pilltemplate="{{pilltemplate}}" data-qconf-none="{{none}}">
+    <label class="d-block mb-2" for="{{name}}">{{legend}}</label>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <input type="range" class="form-range qconf-range" min="0" max="100" step="1" value="{{rangevalue}}" tabindex="-1" aria-hidden="true" title="{{sliderlabel}}" data-qconf-range hidden>
+        <span class="d-inline-flex align-items-center gap-1">
+            <input type="number" class="form-control qconf-number" name="{{name}}" id="{{name}}" min="0" max="100" step="1" value="{{value}}" data-qconf-number{{#readonly}} readonly{{/readonly}}>
+            <span aria-hidden="true">%</span>
+        </span>
+    </div>
+    {{^readonly}}
+    <div class="qconf-pill mt-2" role="status" aria-live="polite" data-qconf-pill>{{pill}}</div>
+    {{/readonly}}
+</div>
+{{/slider}}
+{{^slider}}
+<fieldset class="qconf-confidence mb-2" id="{{id}}" data-qconf-selector data-qconf-outcomes="{{outcomes}}" data-qconf-pilltemplate="{{pilltemplate}}" data-qconf-none="{{none}}"{{^readonly}} aria-describedby="{{id}}_hint"{{/readonly}}>
+    <legend class="fs-6 mb-2">{{legend}}</legend>
+    <div class="qconf-tiers d-flex flex-wrap gap-2">
+        {{#levels}}
+        <div class="qconf-tier">
+            <input type="radio" class="qconf-tier-input" name="{{name}}" id="{{id}}" value="{{value}}"{{#checked}} checked{{/checked}}{{#readonly}} disabled{{/readonly}}>
+            <label class="qconf-tier-label" for="{{id}}"><span class="qconf-tier-key" aria-hidden="true">{{value}}</span> {{label}}</label>
+        </div>
+        {{/levels}}
+    </div>
+    {{^readonly}}
+    <div class="form-text" id="{{id}}_hint">{{hint}}</div>
+    {{/readonly}}
+    {{^readonly}}
+    <div class="qconf-pill mt-2" role="status" aria-live="polite" data-qconf-pill>{{pill}}</div>
+    {{/readonly}}
+</fieldset>
+{{/slider}}

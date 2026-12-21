@@ -1,0 +1,55 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_confidence/payoff_simulator
+
+    Live preview of the payoffs in the editing form. Hidden until the script fills it in.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * data-qconf-simulator - Root, with the settings in data-qconf-config.
+    * data-qconf-rows - Table body to fill.
+    * data-qconf-invalid - Message shown while a multiplier is not a number.
+    * data-qconf-customise - Button that copies the preset into the custom multipliers.
+
+    Context variables required for this template:
+    * id - Id of the root.
+    * config - JSON settings from \qtype_confidence\output\payoff_simulator::config().
+
+    Example context (json):
+    {
+        "id": "qconf-sim1",
+        "config": "{\"limit\":10}"
+    }
+}}
+<div class="qconf-simulator" id="{{id}}" data-qconf-simulator data-qconf-config="{{config}}" hidden>
+    <div class="form-text mt-0 mb-2">{{#str}}simulatorhelp, qtype_confidence{{/str}}</div>
+    <table class="table table-sm w-auto mb-2 qconf-simulator-table">
+        <thead>
+            <tr>
+                <th scope="col">{{#str}}simulatorconfidence, qtype_confidence{{/str}}</th>
+                <th scope="col" class="text-end">{{#str}}simulatorright, qtype_confidence{{/str}}</th>
+                <th scope="col" class="text-end">{{#str}}simulatorwrong, qtype_confidence{{/str}}</th>
+            </tr>
+        </thead>
+        <tbody data-qconf-rows></tbody>
+    </table>
+    <div class="text-danger mb-2" data-qconf-invalid hidden>{{#str}}simulatorinvalid, qtype_confidence{{/str}}</div>
+    <button type="button" class="btn btn-secondary btn-sm" data-qconf-customise hidden>{{#str}}simulatorcustomise, qtype_confidence{{/str}}</button>
+</div>

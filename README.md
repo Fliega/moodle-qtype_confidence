@@ -41,6 +41,18 @@ stretched between the lowest and the highest multiplier. A wrong answer given wi
 By default all multipliers are scaled so that the best outcome is the full mark, and marks never go below zero. Allow
 negative marks if overconfidence should cost something. That works with deferred and immediate feedback.
 
+## For students and authors
+
+- **Confidence choice.** Levels appear as large buttons. After tabbing to them, the arrow keys or the number keys pick a
+  level. The percentage input comes with a slider.
+- **Risk pill.** Under the choice, students see what they gain if right and lose if wrong, in marks when marks are shown
+  and as a share of the mark otherwise. Screen readers announce it when it changes.
+- **Review badge.** The review shows the calibration group, the confidence used and the net multiplier of the mark.
+- **Payoff preview.** The editing form shows the marks for right and wrong answers at every confidence level and updates
+  as the settings change. *Edit these values* copies a preset into the custom multipliers as a starting point.
+
+The interface uses the theme colours and works in dark mode.
+
 ## Calibration analytics and coaching
 
 Every answer falls into one of four groups: mastery (sure and right), blind spot (sure but wrong), hesitant (right but

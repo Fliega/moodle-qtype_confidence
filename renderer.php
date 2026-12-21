@@ -26,6 +26,8 @@
 declare(strict_types=1);
 
 use qtype_confidence\evaluator\calibration_helper;
+use qtype_confidence\output\confidence_selector;
+use qtype_confidence\output\review_badge;
 
 /**
  * Generates the output for confidence questions.
@@ -46,9 +48,19 @@ class qtype_confidence_renderer extends qtype_renderer {
         foreach ($question->get_answer_fields() as $blankno => $field) {
             $output .= $this->answer_input($qa, $options, $blankno, $field);
         }
-        $output .= $question->scale->is_slider()
-            ? $this->confidence_percentage($qa, $options)
-            : $this->confidence_levels($qa, $options);
+        $selector = new confidence_selector($qa, $options);
+        $output .= $this->render_from_template('qtype_confidence/confidence_selector', $selector->export_for_template($this));
+        if (!$options->readonly) {
+            $this->page->requires->js_call_amd(
+                'qtype_confidence/student_confidence',
+                'init',
+                [$qa->get_qt_field_name('confidence') . '_qconf']
+            );
+        }
+        if ($options->correctness && $question->is_gradable_response($response)) {
+            $badge = new review_badge($qa, $options);
+            $output .= $this->render_from_template('qtype_confidence/review_badge', $badge->export_for_template($this));
+        }
         $output .= html_writer::end_div();
         if ($qa->get_state() === question_state::$invalid) {
             $output .= html_writer::div($question->get_validation_error($response), 'validationerror');
@@ -98,68 +110,6 @@ class qtype_confidence_renderer extends qtype_renderer {
                 . html_writer::empty_tag('input', $attributes) . $icon,
             'mb-3'
         );
-    }
-
-    /**
-     * Radio buttons for the confidence levels.
-     *
-     * @param question_attempt $qa Question attempt.
-     * @param question_display_options $options Display options.
-     * @return string
-     */
-    protected function confidence_levels(question_attempt $qa, question_display_options $options): string {
-        $scale = $qa->get_question()->scale;
-        $name = $qa->get_qt_field_name('confidence');
-        $current = $scale->parse($qa->get_last_qt_var('confidence'));
-        $buttons = '';
-        foreach ($scale->values() as $value) {
-            $attributes = [
-                'type' => 'radio',
-                'name' => $name,
-                'id' => $name . $value,
-                'value' => $value,
-                'class' => 'form-check-input',
-            ];
-            if ($value === $current) {
-                $attributes['checked'] = 'checked';
-            }
-            if ($options->readonly) {
-                $attributes['disabled'] = 'disabled';
-            }
-            $buttons .= html_writer::div(
-                html_writer::empty_tag('input', $attributes)
-                    . html_writer::label($scale->label($value), $name . $value, false, ['class' => 'form-check-label']),
-                'form-check form-check-inline'
-            );
-        }
-        $legend = $options->add_question_identifier_to_label(get_string('confidencequestion', 'qtype_confidence'));
-        return html_writer::tag('fieldset', html_writer::tag('legend', $legend, ['class' => 'fs-6']) . $buttons);
-    }
-
-    /**
-     * Number input for a confidence percentage.
-     *
-     * @param question_attempt $qa Question attempt.
-     * @param question_display_options $options Display options.
-     * @return string
-     */
-    protected function confidence_percentage(question_attempt $qa, question_display_options $options): string {
-        $name = $qa->get_qt_field_name('confidence');
-        $attributes = [
-            'type' => 'number',
-            'name' => $name,
-            'id' => $name,
-            'min' => 0,
-            'max' => 100,
-            'step' => 1,
-            'value' => $qa->get_question()->scale->parse($qa->get_last_qt_var('confidence')) ?? '',
-            'class' => 'form-control d-inline-block w-auto',
-        ];
-        if ($options->readonly) {
-            $attributes['readonly'] = 'readonly';
-        }
-        $label = $options->add_question_identifier_to_label(get_string('confidencepercent', 'qtype_confidence'));
-        return html_writer::label($label, $name, false, ['class' => 'me-2']) . html_writer::empty_tag('input', $attributes);
     }
 
     #[\Override]

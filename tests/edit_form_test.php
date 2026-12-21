@@ -70,6 +70,7 @@ final class edit_form_test extends \advanced_testcase {
             $dom = new \DOMDocument();
             @$dom->loadHTML('<?xml encoding="UTF-8">' . $form->render());
             $xpath = new \DOMXPath($dom);
+            $this->assertSame(1.0, $xpath->evaluate('count(//*[@data-qconf-simulator])'));
             $data = helper::form_data($which);
             foreach ($data->answer as $key => $answer) {
                 $this->assertSame($answer, $xpath->evaluate("string(//input[@name='answer[$key]']/@value)"));

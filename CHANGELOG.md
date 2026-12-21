@@ -2,6 +2,16 @@
 
 All notable changes to this plugin are documented here.
 
+## 0.4.0
+
+- Confidence levels shown as large choice buttons with number hotkeys; the percentage input gets a slider.
+- Risk pill under the confidence choice that tells students what they gain if right and lose if wrong, read out by
+  screen readers as it changes.
+- Review badge with the calibration group, the confidence used and the net multiplier of the mark.
+- Payoff preview in the editing form that updates as the settings change, with a button that copies a preset into the
+  custom multipliers.
+- Stylesheet that follows the theme colours, including dark mode.
+
 ## 0.3.0
 
 - Confidence calibration page for teachers: share of answers per calibration group, correctness against confidence, a
