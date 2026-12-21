@@ -74,7 +74,7 @@ final class confidence_selector implements renderable, templatable {
         $context = [
             'id' => $name . '_qconf',
             'name' => $name,
-            'legend' => $this->options->add_question_identifier_to_label(get_string($legend, 'qtype_confidence')),
+            'legend' => $this->options->add_question_identifier_to_label(get_string($legend, 'qtype_confidence'), true),
             'readonly' => (bool)$this->options->readonly,
             'slider' => $scale->is_slider(),
             'outcomes' => json_encode($outcomes, JSON_THROW_ON_ERROR),

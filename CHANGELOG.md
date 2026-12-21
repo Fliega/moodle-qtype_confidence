@@ -2,6 +2,15 @@
 
 All notable changes to this plugin are documented here.
 
+## 1.0.0
+
+- First stable release.
+- Labels of the answer inputs and the confidence choice no longer show the question number on screen; it is kept for
+  screen readers, as in the core question types.
+- Acceptance tests for creating a question, the payoff preview, previewing with levels, number keys and the percentage
+  slider, the review with coaching tip, and the calibration page, including accessibility checks.
+- Screenshots in the README.
+
 ## 0.4.0
 
 - Confidence levels shown as large choice buttons with number hotkeys; the percentage input gets a slider.

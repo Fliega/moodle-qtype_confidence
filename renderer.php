@@ -106,7 +106,7 @@ class qtype_confidence_renderer extends qtype_renderer {
         $label = isset($question->blanklabels[$blankno])
             ? format_string($question->blanklabels[$blankno]) : get_string('answer', 'question');
         return html_writer::div(
-            html_writer::label($options->add_question_identifier_to_label($label), $name, false, ['class' => 'me-2'])
+            html_writer::label($options->add_question_identifier_to_label($label, true), $name, false, ['class' => 'me-2'])
                 . html_writer::empty_tag('input', $attributes) . $icon,
             'mb-3'
         );

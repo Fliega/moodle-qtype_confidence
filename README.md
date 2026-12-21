@@ -10,7 +10,7 @@ A question type for Moodle in which students give a short answer and say how sur
 Moodle can already ask for certainty, but only for a whole quiz at once. With `qtype_confidence` you choose it per question,
 next to any other question type, and decide what confidence is worth.
 
-> This is an early development version (alpha). Test it on a staging site before using it in real exams.
+![A question with two answers, the confidence levels and the risk pill](docs/screenshots/student-confidence.png)
 
 ## Answer modes
 
@@ -53,6 +53,12 @@ negative marks if overconfidence should cost something. That works with deferred
 
 The interface uses the theme colours and works in dark mode.
 
+| Percentage with slider | Review in dark mode |
+|---|---|
+| ![Percentage input with slider and risk pill](docs/screenshots/student-slider.png) | ![Review badge and coaching tip in dark mode](docs/screenshots/review-coaching-dark.png) |
+
+![Payoff preview in the editing form](docs/screenshots/author-payoff-preview.png)
+
 ## Calibration analytics and coaching
 
 Every answer falls into one of four groups: mastery (sure and right), blind spot (sure but wrong), hesitant (right but
@@ -65,8 +71,16 @@ unsure) and aware (unsure and wrong). An answer counts as sure from 50% confiden
   correctness against mean confidence, a verdict per question and a recommended next step. Only finished attempts count,
   previews do not. Results are cached and rebuilt when attempts change; *Refresh* rebuilds them at once.
 
+![Confidence calibration page of a quiz](docs/screenshots/calibration-report.png)
+
 The course link appears when a quiz in the course contains a confidence question directly. A quiz that draws confidence
 questions only at random can still be opened from the quiz menu on the page.
+
+## Testing
+
+PHPUnit tests cover the evaluators, the scoring, the question type, backup and restore, privacy and the calibration
+report. Behat features in `tests/behat` cover authoring, previewing and the calibration page, with accessibility checks.
+Run them with `moodle-plugin-ci phpunit` and `moodle-plugin-ci behat`, or with the Moodle test runners.
 
 ## Requirements
 

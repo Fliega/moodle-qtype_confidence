@@ -8,3 +8,6 @@ Thumbs.db
 # Local tooling
 node_modules/
 vendor/
+
+# Release archives built locally
+dist/

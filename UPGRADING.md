@@ -2,6 +2,12 @@
 
 Notes for developers and site administrators moving between versions of Confidence.
 
+## 1.0.0
+
+- No database or API changes.
+- The `legend` of the template `qtype_confidence/confidence_selector` is now HTML (the question number sits in a
+  screen-reader-only span) and is printed unescaped. Themes that override the template should do the same.
+
 ## 0.3.0
 
 - No database changes. New cache definition `qtype_confidence/calibration` (application cache, key = quiz id), new hook

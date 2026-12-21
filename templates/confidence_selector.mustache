@@ -30,7 +30,7 @@
     Context variables required for this template:
     * id - Id of the root.
     * name - Name of the response variable.
-    * legend - Question asked.
+    * legend - Question asked, as HTML with the question number for screen readers.
     * readonly - Whether the choice can no longer change.
     * slider - Whether a percentage is asked instead of a level.
     * outcomes - JSON of the right and wrong outcome per confidence value.
@@ -44,7 +44,7 @@
     {
         "id": "q1:1_confidence_qconf",
         "name": "q1:1_confidence",
-        "legend": "How sure are you?",
+        "legend": "How sure are you? <span class=\"visually-hidden\">Question 1</span>",
         "readonly": false,
         "slider": false,
         "outcomes": "{\"1\":[\"+0.5 marks\",\"0 marks\"],\"2\":[\"+0.75 marks\",\"0 marks\"],\"3\":[\"+1 marks\",\"0 marks\"]}",
@@ -61,7 +61,7 @@
 }}
 {{#slider}}
 <div class="qconf-confidence qconf-confidence-slider mb-2" id="{{id}}" data-qconf-selector data-qconf-outcomes="{{outcomes}}" data-qconf-pilltemplate="{{pilltemplate}}" data-qconf-none="{{none}}">
-    <label class="d-block mb-2" for="{{name}}">{{legend}}</label>
+    <label class="d-block mb-2" for="{{name}}">{{{legend}}}</label>
     <div class="d-flex flex-wrap align-items-center gap-3">
         <input type="range" class="form-range qconf-range" min="0" max="100" step="1" value="{{rangevalue}}" tabindex="-1" aria-hidden="true" title="{{sliderlabel}}" data-qconf-range hidden>
         <span class="d-inline-flex align-items-center gap-1">
@@ -76,7 +76,7 @@
 {{/slider}}
 {{^slider}}
 <fieldset class="qconf-confidence mb-2" id="{{id}}" data-qconf-selector data-qconf-outcomes="{{outcomes}}" data-qconf-pilltemplate="{{pilltemplate}}" data-qconf-none="{{none}}"{{^readonly}} aria-describedby="{{id}}_hint"{{/readonly}}>
-    <legend class="fs-6 mb-2">{{legend}}</legend>
+    <legend class="fs-6 mb-2">{{{legend}}}</legend>
     <div class="qconf-tiers d-flex flex-wrap gap-2">
         {{#levels}}
         <div class="qconf-tier">
