@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="question/type/confidence/db" VERSION="20261221" COMMENT="XMLDB file for Moodle question/type/confidence (Fliega, GPL v3 or later)"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="qtype_confidence_options" COMMENT="Answer evaluation, confidence input and scoring settings of confidence questions">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Foreign key references question.id"/>
+        <FIELD NAME="answermode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="text" SEQUENCE="false" COMMENT="text, numerical, regex or multiblank"/>
+        <FIELD NAME="usecase" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 when upper and lower case matter"/>
+        <FIELD NAME="confidenceui" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="tiers3" SEQUENCE="false" COMMENT="tiers3, tiers5 or slider"/>
+        <FIELD NAME="requireconfidence" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 when a response without confidence is incomplete"/>
+        <FIELD NAME="gradingmethod" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="matrix" SEQUENCE="false" COMMENT="matrix or brier"/>
+        <FIELD NAME="floormode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="zero" SEQUENCE="false" COMMENT="zero or negative"/>
+        <FIELD NAME="payoffconfig" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="JSON with preset, multipliers per confidence level and range of the quadratic rule"/>
+        <FIELD NAME="tolerance" TYPE="number" LENGTH="30" NOTNULL="true" DEFAULT="0" SEQUENCE="false" DECIMALS="12" COMMENT="Accepted distance from the right number in the base unit"/>
+        <FIELD NAME="unitconfig" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON with the unit mode and the accepted units with their multipliers"/>
+        <FIELD NAME="blanklabel1" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Label of the first input, multiblank only"/>
+        <FIELD NAME="blanklabel2" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Label of the second input, multiblank only"/>
+        <FIELD NAME="modelanswer" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Right answer shown in the review, for patterns and wildcards"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="questionid" TYPE="foreign-unique" FIELDS="questionid" REFTABLE="question" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="qtype_confidence_answers" COMMENT="Accepted answers with partial credit and feedback">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Foreign key references question.id"/>
+        <FIELD NAME="blankno" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Input the answer belongs to, 1 or 2"/>
+        <FIELD NAME="answer" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Text with wildcards, number or regular expression"/>
+        <FIELD NAME="answerformat" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Always plain text (0), kept for compatibility with other question types"/>
+        <FIELD NAME="fraction" TYPE="number" LENGTH="12" NOTNULL="true" DEFAULT="0" SEQUENCE="false" DECIMALS="7" COMMENT="Credit from 0 to 1"/>
+        <FIELD NAME="feedback" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Feedback shown for this answer"/>
+        <FIELD NAME="feedbackformat" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Format of the feedback"/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Order in which answers are tried"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="questionid" TYPE="foreign" FIELDS="questionid" REFTABLE="question" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>
