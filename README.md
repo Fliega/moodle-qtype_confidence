@@ -47,7 +47,8 @@ negative marks if overconfidence should cost something. That works with deferred
   level. The percentage input comes with a slider.
 - **Risk pill.** Under the choice, students see what they gain if right and lose if wrong, in marks when marks are shown
   and as a share of the mark otherwise. Screen readers announce it when it changes.
-- **Review badge.** The review shows the calibration group, the confidence used and the net multiplier of the mark.
+- **Review badge.** The review shows the calibration group, the confidence used and the net multiplier of the mark. The
+  multiplier is hidden while the review settings hide the marks.
 - **Payoff preview.** The editing form shows the marks for right and wrong answers at every confidence level and updates
   as the settings change. *Edit these values* copies a preset into the custom multipliers as a starting point.
 
@@ -64,12 +65,13 @@ The interface uses the theme colours and works in dark mode.
 Every answer falls into one of four groups: mastery (sure and right), blind spot (sure but wrong), hesitant (right but
 unsure) and aware (unsure and wrong). An answer counts as sure from 50% confidence and as right from half marks.
 
-- **Coaching tip.** The feedback in the review names the group of the answer and gives the student a short tip. It can be
-  turned off under *Show coaching tip* in the plugin settings.
+- **Coaching tip.** The feedback in the review names the group of the answer and gives the student a short tip. It
+  follows the review option *Whether correct* and can be turned off under *Show coaching tip* in the plugin settings.
 - **Confidence calibration page.** Teachers who can view quiz reports find *Confidence calibration* in the course
   navigation, under *More* when space is short. It shows, for one quiz at a time, the share of answers in each group, mean
   correctness against mean confidence, a verdict per question and a recommended next step. Only finished attempts count,
-  previews do not. Results are cached and rebuilt when attempts change; *Refresh* rebuilds them at once.
+  previews do not. Results are cached and rebuilt when attempts change; *Refresh* rebuilds them at once. With
+  separate groups, teachers without access to all groups see the numbers of their own group only.
 
 ![Confidence calibration page of a quiz](docs/screenshots/calibration-report.png)
 

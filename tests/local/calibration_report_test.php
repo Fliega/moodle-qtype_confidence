@@ -137,6 +137,53 @@ final class calibration_report_test extends \advanced_testcase {
     }
 
     /**
+     * With separate groups, teachers get the numbers of their own group only.
+     */
+    public function test_separate_groups(): void {
+        global $DB;
+        $generator = $this->getDataGenerator();
+        $DB->set_field('course_modules', 'groupmode', SEPARATEGROUPS, ['id' => $this->quiz->cmid]);
+        rebuild_course_cache((int)$this->course->id, true);
+        $first = $generator->create_group(['courseid' => $this->course->id]);
+        $second = $generator->create_group(['courseid' => $this->course->id]);
+        $right = $this->attempt('photosynthesis', '3');
+        $wrong = $this->attempt('osmosis', '3');
+        $unsure = $this->attempt('osmosis', '1');
+        groups_add_member($first->id, $right->userid);
+        groups_add_member($second->id, $wrong->userid);
+        groups_add_member($second->id, $unsure->userid);
+        $teacher = $generator->create_and_enrol($this->course, 'teacher');
+        groups_add_member($first->id, $teacher->id);
+        $outsider = $generator->create_and_enrol($this->course, 'teacher');
+        $manager = $generator->create_and_enrol($this->course, 'editingteacher');
+        $quizid = (int)$this->quiz->id;
+        $visible = fn(): ?int => calibration_report::visible_group(
+            get_fast_modinfo($this->course->id)->get_cm((int)$this->quiz->cmid)
+        );
+
+        // Everybody first, so that a shared cache entry would show.
+        $this->setUser($manager);
+        $this->assertSame(0, $visible());
+        $this->assertSame(3, calibration_report::for_quiz($quizid)->total->count());
+
+        $this->setUser($teacher);
+        $this->assertSame((int)$first->id, $visible());
+        $report = calibration_report::for_quiz($quizid, calibration_report::MAX_RESPONSES, (int)$first->id);
+        $this->assertSame(1, $report->attempts);
+        $this->assertSame(1, $report->total->count());
+        $this->assertSame(1, $report->total->counts()[calibration_helper::MASTERY]);
+
+        // Another member with an attempt changes the report, although nobody dropped the cache.
+        groups_remove_member($first->id, $right->userid);
+        groups_add_member($first->id, $wrong->userid);
+        $report = calibration_report::for_quiz($quizid, calibration_report::MAX_RESPONSES, (int)$first->id);
+        $this->assertSame(1, $report->total->counts()[calibration_helper::BLINDSPOT]);
+
+        $this->setUser($outsider);
+        $this->assertNull($visible());
+    }
+
+    /**
      * Reading stops at the limit.
      */
     public function test_limit(): void {

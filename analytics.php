@@ -70,9 +70,10 @@ $PAGE->set_heading(format_string($course->fullname, true, ['context' => $coursec
 $PAGE->set_secondary_active_tab(hook_callbacks::NODE_KEY);
 $PAGE->navbar->add($title, $baseurl);
 
+$groupid = $cm ? calibration_report::visible_group($cm) : null;
 if ($cm && $refresh) {
     require_sesskey();
-    calibration_report::purge((int)$cm->instance);
+    calibration_report::purge((int)$cm->instance, (int)$groupid);
     redirect($url);
 }
 
@@ -84,17 +85,29 @@ if (!$cm) {
     exit;
 }
 
-$report = calibration_report::for_quiz((int)$cm->instance);
-calibration_viewed::create(['context' => $cm->context, 'objectid' => (int)$cm->instance])->trigger();
-
 $options = [];
 foreach ($cms as $item) {
     $options[(new moodle_url($baseurl, ['cmid' => $item->id]))->out(false)] = $item->get_formatted_name();
 }
 $select = new url_select($options, $url->out(false), null, 'qconf-quizselect');
 $select->set_label(get_string('modulename', 'quiz'), ['class' => 'me-2']);
+$quizselect = $OUTPUT->render($select) . groups_print_activity_menu($cm, $url, true);
+
+if ($groupid === null) {
+    // Separate groups, and the user is in none of them.
+    echo $OUTPUT->header();
+    echo $OUTPUT->heading($title);
+    echo $quizselect;
+    echo $OUTPUT->notification(get_string('notingroup'), \core\output\notification::NOTIFY_INFO);
+    echo $OUTPUT->footer();
+    exit;
+}
+
+$report = calibration_report::for_quiz((int)$cm->instance, calibration_report::MAX_RESPONSES, $groupid);
+calibration_viewed::create(['context' => $cm->context, 'objectid' => (int)$cm->instance])->trigger();
+
 $refreshbutton = new single_button(new moodle_url($url, ['refresh' => 1]), get_string('refresh'), 'post');
-$view = new calibration_view($report, $cm->context, $OUTPUT->render($select), $OUTPUT->render($refreshbutton));
+$view = new calibration_view($report, $cm->context, $quizselect, $OUTPUT->render($refreshbutton));
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading($title);

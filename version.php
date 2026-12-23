@@ -26,11 +26,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qtype_confidence';
-$plugin->version = 2026122104;
+$plugin->version = 2026122300;
 $plugin->requires = 2024100700; // Moodle 4.5 LTS.
 $plugin->supported = [405, 503];
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '1.0.0';
+$plugin->release = '1.0.1';
 $plugin->dependencies = [
     'qtype_numerical' => 2024100700,
     'qtype_shortanswer' => 2024100700,

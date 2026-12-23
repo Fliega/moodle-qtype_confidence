@@ -26,7 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $definitions = [
-    // Calibration report per quiz id, rebuilt when the finished attempts change.
+    // Calibration report per quiz and group, rebuilt when the finished attempts change.
     'calibration' => [
         'mode' => cache_store::MODE_APPLICATION,
         'simplekeys' => true,
