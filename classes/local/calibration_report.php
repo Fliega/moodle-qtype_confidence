@@ -19,6 +19,8 @@ declare(strict_types=1);
 namespace qtype_confidence\local;
 
 use cache;
+use cm_info;
+use context_module;
 use moodle_recordset;
 use question_bank;
 
@@ -63,21 +65,40 @@ final class calibration_report {
     }
 
     /**
+     * Group whose attempts the current user may see, chosen as in the reports of the quiz.
+     *
+     * @param cm_info $cm Quiz.
+     * @return int|null Group id, 0 for everybody, null when separate groups leave the user nothing to see.
+     */
+    public static function visible_group(cm_info $cm): ?int {
+        $groupid = (int)groups_get_activity_group($cm, true);
+        if (
+            !$groupid && (int)groups_get_activity_groupmode($cm) === SEPARATEGROUPS
+            && !has_capability('moodle/site:accessallgroups', context_module::instance($cm->id))
+        ) {
+            return null;
+        }
+        return $groupid;
+    }
+
+    /**
      * Report of a quiz, from the cache when the attempts have not changed.
      *
      * @param int $quizid Quiz id.
      * @param int $limit Most responses to read.
+     * @param int $groupid Only attempts of the members of this group, 0 for everybody.
      * @return self
      */
-    public static function for_quiz(int $quizid, int $limit = self::MAX_RESPONSES): self {
+    public static function for_quiz(int $quizid, int $limit = self::MAX_RESPONSES, int $groupid = 0): self {
         $cache = cache::make('qtype_confidence', 'calibration');
-        $signature = self::signature($quizid) . '/' . $limit;
-        $cached = $cache->get($quizid);
+        $key = self::cache_key($quizid, $groupid);
+        $signature = self::signature($quizid, $groupid) . '/' . $limit;
+        $cached = $cache->get($key);
         if (is_array($cached) && ($cached['signature'] ?? null) === $signature) {
             return self::from_array($cached);
         }
-        $report = self::build($quizid, $limit);
-        $cache->set($quizid, ['signature' => $signature] + $report->to_array());
+        $report = self::build($quizid, $limit, $groupid);
+        $cache->set($key, ['signature' => $signature] + $report->to_array());
         return $report;
     }
 
@@ -85,9 +106,38 @@ final class calibration_report {
      * Drops the cached report of a quiz.
      *
      * @param int $quizid Quiz id.
+     * @param int $groupid Group of the report, 0 for everybody.
      */
-    public static function purge(int $quizid): void {
-        cache::make('qtype_confidence', 'calibration')->delete($quizid);
+    public static function purge(int $quizid, int $groupid = 0): void {
+        cache::make('qtype_confidence', 'calibration')->delete(self::cache_key($quizid, $groupid));
+    }
+
+    /**
+     * Cache key of a report.
+     *
+     * @param int $quizid Quiz id.
+     * @param int $groupid Group id, 0 for everybody.
+     * @return string
+     */
+    private static function cache_key(int $quizid, int $groupid): string {
+        return $quizid . '_' . $groupid;
+    }
+
+    /**
+     * Condition for the finished attempts of a quiz, previews excluded.
+     *
+     * @param int $quizid Quiz id.
+     * @param int $groupid Group id, 0 for everybody.
+     * @return array SQL for the table alias quiza and its parameters.
+     */
+    private static function attempts_where(int $quizid, int $groupid): array {
+        $where = 'quiza.quiz = :quizid AND quiza.preview = 0 AND quiza.state = :state';
+        $params = ['quizid' => $quizid, 'state' => 'finished'];
+        if ($groupid) {
+            $where .= ' AND EXISTS (SELECT 1 FROM {groups_members} gm WHERE gm.userid = quiza.userid AND gm.groupid = :groupid)';
+            $params['groupid'] = $groupid;
+        }
+        return [$where, $params];
     }
 
     /**
@@ -113,18 +163,22 @@ final class calibration_report {
     /**
      * Cheap fingerprint of the finished attempts of a quiz.
      *
+     * The sum of the ids changes when a group swaps one member for another.
+     *
      * @param int $quizid Quiz id.
+     * @param int $groupid Group id, 0 for everybody.
      * @return string
      */
-    private static function signature(int $quizid): string {
+    private static function signature(int $quizid, int $groupid): string {
         global $DB;
+        [$where, $params] = self::attempts_where($quizid, $groupid);
         $row = $DB->get_record_sql(
-            "SELECT COUNT(1) AS attempts, MAX(timemodified) AS lastchange
-               FROM {quiz_attempts}
-              WHERE quiz = :quizid AND preview = 0 AND state = :state",
-            ['quizid' => $quizid, 'state' => 'finished']
+            "SELECT COUNT(1) AS attempts, MAX(quiza.timemodified) AS lastchange, SUM(quiza.id) AS idsum
+               FROM {quiz_attempts} quiza
+              WHERE $where",
+            $params
         );
-        return (int)$row->attempts . '/' . (int)$row->lastchange;
+        return (int)$row->attempts . '/' . (int)$row->lastchange . '/' . (int)$row->idsum;
     }
 
     /**
@@ -132,13 +186,15 @@ final class calibration_report {
      *
      * @param int $quizid Quiz id.
      * @param int $limit Most responses to read.
+     * @param int $groupid Group id, 0 for everybody.
      * @return self
      */
-    private static function build(int $quizid, int $limit): self {
+    private static function build(int $quizid, int $limit, int $groupid): self {
         global $DB;
         $report = new self();
         $report->built = time();
-        $report->attempts = $DB->count_records('quiz_attempts', ['quiz' => $quizid, 'preview' => 0, 'state' => 'finished']);
+        [$where, $params] = self::attempts_where($quizid, $groupid);
+        $report->attempts = $DB->count_records_sql("SELECT COUNT(1) FROM {quiz_attempts} quiza WHERE $where", $params);
 
         [$fields, $fieldparams] = $DB->get_in_or_equal(self::FIELDS, SQL_PARAMS_NAMED, 'field');
         [$subfields, $subfieldparams] = $DB->get_in_or_equal(self::FIELDS, SQL_PARAMS_NAMED, 'subfield');
@@ -149,7 +205,7 @@ final class calibration_report {
                   JOIN {question} q ON q.id = qa.questionid
                   JOIN {question_attempt_steps} s ON s.questionattemptid = qa.id
                   JOIN {question_attempt_step_data} d ON d.attemptstepid = s.id
-                 WHERE quiza.quiz = :quizid AND quiza.preview = 0 AND quiza.state = :state AND q.qtype = :qtype
+                 WHERE $where AND q.qtype = :qtype
                        AND d.name $fields
                        AND s.sequencenumber = (
                            SELECT MAX(s2.sequencenumber)
@@ -157,7 +213,7 @@ final class calibration_report {
                              JOIN {question_attempt_step_data} d2 ON d2.attemptstepid = s2.id
                             WHERE s2.questionattemptid = qa.id AND d2.name $subfields)
               ORDER BY qa.id";
-        $params = ['quizid' => $quizid, 'state' => 'finished', 'qtype' => 'confidence'] + $fieldparams + $subfieldparams;
+        $params += ['qtype' => 'confidence'] + $fieldparams + $subfieldparams;
         $rows = $DB->get_recordset_sql($sql, $params);
         $report->add_rows($rows, $limit);
         $rows->close();

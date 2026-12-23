@@ -2,6 +2,14 @@
 
 All notable changes to this plugin are documented here.
 
+## 1.0.1
+
+- Security: the confidence calibration page respects separate groups. Teachers without access to all groups see the
+  numbers of their own group only, and nothing when they are in no group. A group menu is shown when the quiz uses groups.
+- Security: the coaching tip in the feedback is shown only when the review settings show whether the answer is correct,
+  because the tip gives that away.
+- Security: the net multiplier in the review badge is hidden together with the marks.
+
 ## 1.0.0
 
 - First stable release.

@@ -50,7 +50,7 @@ final class calibration_view implements renderable, templatable {
      *
      * @param calibration_report $report Report.
      * @param context $context Context of the quiz, for formatting names.
-     * @param string $quizselect Rendered quiz menu.
+     * @param string $quizselect Rendered quiz and group menus.
      * @param string $refreshbutton Rendered button that rebuilds the report.
      */
     public function __construct(
@@ -58,7 +58,7 @@ final class calibration_view implements renderable, templatable {
         private readonly calibration_report $report,
         /** @var context $context Context of the quiz. */
         private readonly context $context,
-        /** @var string $quizselect Rendered quiz menu. */
+        /** @var string $quizselect Rendered quiz and group menus. */
         private readonly string $quizselect,
         /** @var string $refreshbutton Rendered refresh button. */
         private readonly string $refreshbutton,

@@ -38,6 +38,9 @@ use qtype_confidence\output\review_badge;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_confidence_renderer extends qtype_renderer {
+    /** @var bool Whether the feedback being rendered may tell if the answer is right. */
+    private bool $showcorrectness = false;
+
     #[\Override]
     public function formulation_and_controls(question_attempt $qa, question_display_options $options) {
         /** @var qtype_confidence_question $question */
@@ -113,6 +116,14 @@ class qtype_confidence_renderer extends qtype_renderer {
     }
 
     #[\Override]
+    public function feedback(question_attempt $qa, question_display_options $options) {
+        $this->showcorrectness = (bool)$options->correctness;
+        $output = parent::feedback($qa, $options);
+        $this->showcorrectness = false;
+        return $output;
+    }
+
+    #[\Override]
     public function specific_feedback(question_attempt $qa) {
         $question = $qa->get_question();
         $output = '';
@@ -128,7 +139,8 @@ class qtype_confidence_renderer extends qtype_renderer {
                 ));
             }
         }
-        return $output . $this->coaching($qa);
+        // The tip names the calibration group, and with it whether the answer is right.
+        return $output . ($this->showcorrectness ? $this->coaching($qa) : '');
     }
 
     /**

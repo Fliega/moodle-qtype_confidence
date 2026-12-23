@@ -126,4 +126,24 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->render();
         $this->assertStringNotContainsString('data-qconf-calibration', $this->currentoutput);
     }
+
+    /**
+     * The coaching tip would tell whether the answer is right, so it follows that review option.
+     */
+    public function test_coaching_needs_correctness(): void {
+        $this->start_attempt_at_question(helper::make('text'), 'deferredfeedback', 1);
+        $this->process_submission(['answer' => 'osmosis', 'confidence' => '3']);
+        $this->finish();
+        $this->displayoptions->feedback = \question_display_options::VISIBLE;
+        $this->displayoptions->correctness = \question_display_options::HIDDEN;
+        $this->render();
+        $this->assertStringNotContainsString('qconf-coach', $this->currentoutput);
+        $this->assertStringNotContainsString('blindspot', $this->currentoutput);
+        // The feedback of the author stays.
+        $this->assertStringContainsString('No.', $this->currentoutput);
+
+        $this->displayoptions->correctness = \question_display_options::VISIBLE;
+        $this->render();
+        $this->assertStringContainsString('qconf-coach', $this->currentoutput);
+    }
 }

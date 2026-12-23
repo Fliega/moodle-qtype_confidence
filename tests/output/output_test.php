@@ -154,8 +154,14 @@ final class output_test extends \qbehaviour_walkthrough_test_base {
         $this->assertSame(get_string('reviewmultiplier', 'qtype_confidence', '−0.75'), $context['multiplier']);
         $this->assertSame('−1.5 of 2 marks', $context['marks']);
 
+        // The multiplier is the mark in another form, so it is hidden together with the marks.
         $this->displayoptions->marks = question_display_options::MAX_ONLY;
-        $this->assertSame('', (new review_badge($qa, $this->displayoptions))->export_for_template($this->core_renderer())['marks']);
+        $context = (new review_badge($qa, $this->displayoptions))->export_for_template($this->core_renderer());
+        $this->assertSame('', $context['marks']);
+        $this->assertSame('', $context['multiplier']);
+        $this->render();
+        $this->assertStringContainsString('data-qconf-result="blindspot"', $this->currentoutput);
+        $this->assertStringNotContainsString('0.75', $this->currentoutput);
     }
 
     /**

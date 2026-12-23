@@ -28,7 +28,7 @@
     * calibration - Name of the group.
     * correctness - Correctness of the answer before confidence.
     * confidence - Confidence used.
-    * multiplier - Fraction of the mark earned.
+    * multiplier - Fraction of the mark earned, empty when marks are hidden.
     * marks - Marks earned, empty when marks are hidden.
 
     Example context (json):
@@ -47,8 +47,10 @@
     <span>{{correctness}}</span>
     <span class="text-body-secondary" aria-hidden="true">&middot;</span>
     <span>{{confidence}}</span>
+    {{#multiplier}}
     <span class="text-body-secondary" aria-hidden="true">&middot;</span>
     <span class="fw-semibold">{{multiplier}}</span>
+    {{/multiplier}}
     {{#marks}}
     <span class="text-body-secondary">({{marks}})</span>
     {{/marks}}

@@ -76,11 +76,16 @@ final class review_badge implements renderable, templatable {
             'calibration' => get_string('calibration' . $group, 'qtype_confidence'),
             'correctness' => question_state::graded_state_for_fraction($accuracy)->default_string(true),
             'confidence' => get_string('reviewconfidence', 'qtype_confidence', $label),
-            'multiplier' => get_string('reviewmultiplier', 'qtype_confidence', confidence_selector::signed($fraction, 2)),
+            'multiplier' => '',
             'marks' => '',
         ];
         $maxmark = (float)$this->qa->get_max_mark();
-        if ($this->options->marks >= question_display_options::MARK_AND_MAX && $maxmark > 0) {
+        if ($this->options->marks < question_display_options::MARK_AND_MAX) {
+            // The multiplier is the share of the mark, so it would give away a hidden mark.
+            return $context;
+        }
+        $context['multiplier'] = get_string('reviewmultiplier', 'qtype_confidence', confidence_selector::signed($fraction, 2));
+        if ($maxmark > 0) {
             $decimals = (int)$this->options->markdp;
             $context['marks'] = get_string('reviewmarks', 'qtype_confidence', (object)[
                 'mark' => confidence_selector::signed($fraction * $maxmark, $decimals),
