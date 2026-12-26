@@ -50,7 +50,7 @@
 
 .que.confidence .qconf-tier-input:checked + .qconf-tier-label .qconf-tier-key {
     background-color: var(--bs-primary, #0f6cbf);
-    color: var(--bs-white, #fff);
+    color: #fff;
 }
 
 .que.confidence .qconf-tier-input:focus-visible + .qconf-tier-label {

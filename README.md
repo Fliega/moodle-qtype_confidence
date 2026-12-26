@@ -7,7 +7,7 @@ A question type in which students give a short answer and state how sure they ar
 ![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
 [![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-[Features](#features) · [Scoring](#scoring) · [Compatibility](#compatibility) · [Installation](#installation) ·
+[Features](#features) · [Scoring](#scoring) · [Compatibility](#compatibility) · [Quality](#quality) · [Installation](#installation) ·
 [Changelog](CHANGELOG.md) · [Support](SUPPORT.md)
 
 ![A question with two answers, the confidence levels and the possible gain and loss](docs/screenshots/student-confidence.png)
@@ -72,8 +72,22 @@ Every accepted answer can have its own credit and feedback.
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.1 (stable) |
+| Release | 1.0.2 (stable) |
 | Dependencies | The short answer and numerical question types, which are part of Moodle |
+
+## Quality
+
+| What | How much, version 1.0.2 |
+| --- | --- |
+| Unit tests | 110 tests with 589 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
+| Browser tests | 9 scenarios with 150 steps in Chrome on Moodle 5.3, among them accessibility checks |
+| Trial with realistic data | 300 students, 11 questions of all answer modes, two quizzes with about 300 attempts each: marks, reports, calibration page by role, regrading, backup and two restores, copy, course reset and deletion of personal data |
+| Security | Calibration page and reports opened as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers sent to the site |
+
+Not tested: Safari, screen readers in this version, and more than 300 students at the same moment. The figures do not
+replace a trial on your own site. The [test
+plan](https://github.com/Fliega/moodle-qtype_confidence/blob/main/docs/TEST_PLAN.md) describes all cases, the test data
+and the measured times.
 
 ## Installation
 

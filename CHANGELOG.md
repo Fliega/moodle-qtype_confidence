@@ -2,6 +2,11 @@
 
 All notable changes to this plugin are documented here.
 
+## 1.0.2
+
+- Fixed: with the dark colours of Moodle 5.3, the number in the chosen confidence level was dark grey on blue and hard to
+  read. It is white now.
+
 ## 1.0.1
 
 - Security: the confidence calibration page respects separate groups. Teachers without access to all groups see the
