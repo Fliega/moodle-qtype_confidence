@@ -102,3 +102,118 @@
         transition: none;
     }
 }
+
+/*
+ * Classes of Bootstrap 5 that Moodle 4.5 does not have. Later versions define them with more weight, so nothing changes there.
+ */
+
+.qconf-report .text-body-secondary,
+.que.confidence .text-body-secondary,
+.qconf-simulator-table .text-body-secondary {
+    color: var(--bs-secondary-color, rgba(29, 33, 37, 0.75));
+}
+
+.qconf-report .bg-body-tertiary,
+.que.confidence .bg-body-tertiary {
+    background-color: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.qconf-report .fw-normal,
+.qconf-simulator-table .fw-normal {
+    font-weight: 400;
+}
+
+.qconf-report .fw-semibold,
+.que.confidence .fw-semibold {
+    font-weight: 600;
+}
+
+.qconf-report .fs-4 {
+    font-size: 1.5rem;
+}
+
+.qconf-report .fs-5 {
+    font-size: 1.25rem;
+}
+
+.qconf-report .fs-6,
+.que.confidence .fs-6 {
+    font-size: 1rem;
+}
+
+.que.confidence .gap-1 {
+    gap: 0.25rem;
+}
+
+.qconf-report .gap-2,
+.que.confidence .gap-2 {
+    gap: 0.5rem;
+}
+
+.qconf-report .gap-3,
+.que.confidence .gap-3 {
+    gap: 1rem;
+}
+
+.qconf-report .gap-4 {
+    gap: 1.5rem;
+}
+
+.qconf-report .text-bg-success,
+.que.confidence .text-bg-success {
+    color: #fff;
+    background-color: var(--bs-success, #357a32);
+}
+
+.qconf-report .text-bg-info,
+.que.confidence .text-bg-info {
+    color: #fff;
+    background-color: var(--bs-info, #008196);
+}
+
+.qconf-report .text-bg-warning,
+.que.confidence .text-bg-warning {
+    color: #000;
+    background-color: var(--bs-warning, #f0ad4e);
+}
+
+.qconf-report .text-bg-danger,
+.que.confidence .text-bg-danger {
+    color: #fff;
+    background-color: var(--bs-danger, #ca3120);
+}
+
+:where(.que.confidence) .form-range {
+    width: 100%;
+    accent-color: #0f6cbf;
+}
+
+/* stylelint-disable declaration-no-important -- The border classes of Moodle 4.5 have it too. */
+.qconf-report .border-4 {
+    border-width: 4px !important;
+}
+
+.que.confidence .border-3 {
+    border-width: 3px !important;
+}
+/* stylelint-enable declaration-no-important */
+
+:where(.qconf-report) .g-3 {
+    margin-top: -1rem;
+}
+
+:where(.qconf-report .g-3) > .col {
+    margin-top: 1rem;
+}
+
+.qconf-report .border-success-subtle {
+    border-color: var(--bs-success-border-subtle, #aecaad);
+}
+
+.qconf-report .border-danger-subtle {
+    border-color: var(--bs-danger-border-subtle, #eaada6);
+}
+
+.qconf-report .border-warning-subtle {
+    border-color: var(--bs-warning-border-subtle, #f9deb8);
+}

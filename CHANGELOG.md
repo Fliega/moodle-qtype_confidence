@@ -6,6 +6,9 @@ All notable changes to this plugin are documented here.
 
 - Fixed: with the dark colours of Moodle 5.3, the number in the chosen confidence level was dark grey on blue and hard to
   read. It is white now.
+- Fixed: on Moodle 4.5, the calibration page showed badges without colour and figures that ran together, as in
+  "AnswersCorrectConfidence", and the review badge and the slider were not laid out. Both look the same as on Moodle 5.3
+  now.
 
 ## 1.0.1
 

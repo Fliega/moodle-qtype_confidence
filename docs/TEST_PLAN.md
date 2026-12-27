@@ -68,6 +68,9 @@ Cases marked (automatic) are also covered by a unit or browser test. Try them by
 - [ ] TP-09 Open an attempt with 390 pixels width. All levels fit and can be tapped.
 - [ ] TP-10 Switch Moodle 5.3 to dark colours. The number in the chosen level is white on blue.
 - [ ] TP-11 Look at the browser console on the attempt, the review, the form and the calibration page. No errors.
+- [ ] TP-69 On Moodle 4.5, open the calibration page and a review with 390 and with 1366 pixels width. The verdict is a
+  coloured badge, the four groups have coloured frames with space between them, and "Answers", "Correct" and
+  "Confidence" stand apart.
 
 ## Answering, as a student
 
