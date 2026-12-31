@@ -10,7 +10,7 @@ Certainty-based marking for single quiz questions: students give a short answer 
 
 ## Description
 
-`Question type` `question/type/confidence`
+`Question type [question/type/confidence]`
 
 An answer, and how sure you are of it. Both count. Confidence is a Moodle question type for medicine, engineering and every subject in which a confident mistake is worse than an honest "I don't know". It uses only question types that come with Moodle.
 
