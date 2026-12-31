@@ -1,4 +1,4 @@
-# Listing for the Moodle plugins directory
+# Listing for the Moodle Marketplace
 
 ## Name
 
@@ -6,60 +6,65 @@ Confidence: certainty-based marking question type
 
 ## Short summary
 
-Certainty-based marking for single quiz questions in Moodle 4.5 to 5.3: students give a short answer or number and state how sure they are. Marked automatically, with a calibration page for teachers.
+Certainty-based marking for single quiz questions: students give a short answer or a number and say how sure they are. Being sure and right earns most. Marked automatically, with a calibration page for teachers. For Moodle 4.5 to 5.3.
 
 ## Description
 
-Two students give the right dose. One knew it, the other guessed. Both get full marks, and the teacher cannot tell them apart. A third student is certain of a wrong dose, which is the case you would most like to hear about.
+Would you give the same mark to a student who knows the right dose and to one who has guessed it? A normal quiz question does, because it cannot tell them apart.
 
-This question type asks for the answer and for the confidence behind it, and lets both decide the mark.
+Confidence is a question type for the Moodle quiz that asks for two things: the answer, and how sure the student is. Both count. It is used where a confident mistake is worse than an honest "I don't know", for example in medicine, nursing or engineering, and by teachers who want students to judge themselves better.
 
-### An example with the Classic preset
+**Four marks at stake**
 
-There are three levels: low, medium and high. A right answer earns 50, 75 or 100 percent of the mark. A wrong answer earns nothing by default. If you allow negative marks, a wrong answer costs nothing at low confidence, 25 percent at medium and 75 percent at high. The possible gain and loss are shown under the choice before the student submits.
+Take a question worth 4 marks with the preset Classic, and allow negative marks.
 
-Other presets are Gentle, which has no penalty, and Safety critical, which has a severe one. You can enter your own values or use a quadratic scoring rule. Confidence can also be given in five levels or as a percentage with a slider.
+- Certain: 4 marks if right, minus 3 if wrong
+- Fairly sure: 3 marks if right, minus 1 if wrong
+- Guessing: 2 marks if right, nothing lost if wrong
 
-### Answers it can check
+Students see these figures below their choice before they submit. If you do the sums, "certain" is worth it only for somebody who is right more than two times out of three. That is the idea: the best strategy is to say what you really think.
 
-- A word or phrase, with wildcards
-- A number with a tolerance, and units if required
-- A pattern, written as a regular expression, for codes or formulas
-- Two texts with one confidence choice, such as diagnosis and treatment
+**The setting you should think about first**
 
-All of these are marked automatically. Several accepted answers can carry their own credit and feedback. Multiple choice and essay answers are not offered.
+When you install the plugin, marks do not go below zero. That is friendly, but with Classic it means that a wrong answer costs the same at every level, and a clever student will always click on "certain". For real certainty-based marking, allow negative marks in the question and use a quiz with deferred or immediate feedback. Do a practice quiz before it counts, and explain the rules.
 
-### Four groups that help with revision
+There is a gentle preset without minus values and a strict one for safety questions. You can also enter your own values, or let students set a percentage with a slider.
 
-In the review, each answer is placed in one of four groups: Mastery (sure and right), Hesitant (unsure but right), Aware (unsure and wrong) or Blind spot (sure but wrong). An optional tip tells the student what this means for their revision.
+**Sure and wrong**
 
-Teachers get the same view for a whole quiz. The page Confidence calibration in the course navigation shows the share of each group, compares confidence with correct answers, and names the question to discuss first. A large Blind spot group often points to a misconception in the class.
+These are the answers you want to hear about. For each quiz, the page Confidence calibration shows how many answers were sure and right, unsure but right, unsure and wrong, or sure and wrong. The last group is called Blind spot. If one question has many of them, the class has probably learned something wrong, and that is worth ten minutes of the next lesson. The page shows totals and no names.
 
-### Use it for one question or for all
+Students find their own group in the review, with a short tip.
 
-The choice belongs to the question, so a quiz can mix confidence questions with any other type. Do not combine it with the certainty-based marking behaviours of the Moodle quiz, because confidence would then count twice.
+**Which answers can it check?**
 
-### Getting ready
+Words and phrases, numbers with tolerance and unit, patterns for codes, or two texts that belong together, such as diagnosis and treatment. It has no multiple choice.
 
-1. Install the plugin. It uses the short answer and numerical question types that come with Moodle.
-2. Choose the defaults under Site administration > Plugins > Question types > Confidence: number of levels, preset, negative marks and coaching tip.
-3. Create a question of the type Confidence in a question bank. The payoff preview in the form shows the marks for every combination.
-4. Explain the scoring to students and give them a practice quiz before it counts.
+**Moodle already has certainty-based marking. Why this?**
 
-### Who sees the calibration
+The one in Moodle is a behaviour of the whole quiz. Here the choice belongs to a single question, which can stand next to any other type. Do not use both in one quiz, because confidence would count twice.
 
-The plugin adds no new permissions. The calibration page is open to people who may view quiz reports (`mod/quiz:viewreports`), which by default are teachers, non-editing teachers and managers. With separate groups, a teacher without access to all groups sees figures for their own groups only. The page shows totals and no names.
+**Where it gets awkward**
 
-### Privacy and GDPR
+If you change the number of answer boxes or the kind of scale after students have answered, those attempts cannot be regraded. If your quiz picks confidence questions only at random, the course has no link to the calibration page; open it from another quiz and select the right one there. There is no support for the Moodle app. I tried it with 300 test students in Chrome, not in Safari.
 
-Answers and confidence choices are stored as part of the quiz attempt, so Moodle's normal export and deletion cover them. Saved calibration figures contain no personal data. The form settings an author last used are kept as preferences and included in Privacy API exports. No external service is used.
+**Requirements**
 
-### Limits
+It builds on the question types short answer (qtype_shortanswer) and numerical (qtype_numerical). Both are part of Moodle, so you have nothing else to install. Set the defaults for new questions under Site administration > Plugins > Question types > Confidence. Whoever may see quiz reports can open the calibration page; with separate groups, only for their own.
 
-- With the default setting, marks never go below zero, so overconfidence has no cost beyond the lost mark.
-- Negative marks work with deferred and immediate feedback. Behaviours with several tries stop at zero.
-- The calibration page reads up to 20,000 answers per quiz and says so when there are more.
-- After attempts exist, changing the number of answer boxes or the kind of confidence input prevents regrading.
+**Privacy in short**
+
+Answer and confidence are saved in the quiz attempt and are exported and deleted with it. The figures for the calibration page contain no personal data. The plugin keeps the last form settings of each author and sends nothing to other services.
+
+## Pictures
+
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
+
+1. Confidence. The same answer, three different marks. A right answer earns 50, 75 or 100 percent, a wrong one 0, minus 25 or minus 75 percent, for a guess, a fairly sure and a certain student.
+2. A quiz question about a patient. Besides the answer, the learner says how sure they are and sees what a right or a wrong answer would bring.
+3. The same with a slider: an answer in metres per second squared, 85 percent sure, and the marks for right and wrong.
+4. The report groups all answers: sure and right, sure but wrong, unsure but right, unsure and wrong. It names the question with the most confident errors.
+5. The settings for teachers: three levels of confidence and a table with the marks each level gives for a right and a wrong answer.
 
 ## Tags
 
