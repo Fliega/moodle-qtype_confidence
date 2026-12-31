@@ -1,200 +1,99 @@
-# Confidence question type for Moodle
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg"><img src="docs/images/hero-light.svg" width="100%" alt="Confidence. The same answer, three different marks. A right answer earns 50, 75 or 100 percent, a wrong one 0, minus 25 or minus 75 percent, for a guess, a fairly sure and a certain student."></picture>
 
-A question type in which students give a short answer and state how sure they are. The mark depends on both.
+<p align="center">
+<a href="https://github.com/Fliega/moodle-qtype_confidence/releases"><img src="docs/images/button-download.svg" width="124" alt="Download"></a>
+<a href="docs/reference.md#scoring"><img src="docs/images/button-scoring.svg" width="222" alt="How marks are calculated"></a>
+</p>
 
-[![CI](https://github.com/Fliega/moodle-qtype_confidence/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fliega/moodle-qtype_confidence/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Fliega/moodle-qtype_confidence?include_prereleases&label=release)](https://github.com/Fliega/moodle-qtype_confidence/releases)
-![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
-[![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+Two students write "pneumonia". One knows it, the other guessed. In Confidence, a question type for Moodle 4.5 to 5.3, students give
+a short answer and say how sure they are. They see what they can gain and lose before they submit, here with the preset
+*Safety critical*:
 
-[Features](#features) · [Scoring](#scoring) · [Compatibility](#compatibility) · [Quality](#quality) · [Installation](#installation) ·
-[Changelog](CHANGELOG.md) · [Support](SUPPORT.md)
+![A question about diagnosis and treatment, three levels of confidence, and the line: if right 0.8 marks, if wrong minus 0.75 marks](docs/screenshots/student-confidence.png)
 
-![A question with two answers, the confidence levels and the possible gain and loss](docs/screenshots/student-confidence.png)
+> [!NOTE]
+> Marks never go below zero unless you allow it. Until you do, a confident mistake costs no more than a wrong guess.
+> Minus values, as in both pictures, need *negative marks* and a quiz with deferred or immediate feedback.
 
-## Overview
+### Four kinds of answers
 
-The certainty-based marking behaviours of Moodle apply to a whole quiz. With `qtype_confidence`, the confidence choice
-belongs to a single question. It can be combined with any other question type in the same quiz, and the author decides
-how much confidence counts.
+| | Right | Wrong |
+|---|---|---|
+| **Sure** | Mastery | **Blind spot**: the one to talk about in class |
+| **Unsure** | Hesitant: knows more than they think | Aware: knows what to revise |
 
-Each answer is assigned to a calibration group that compares confidence with correctness. Students see this group in the
-review, and teachers see the results of a whole quiz on a calibration page.
+Students find their group in the review, with a short tip. Teachers get a page for each quiz with the shares, a verdict on every
+question and a next step.
 
-## Features
+<details>
+<summary><b>Why not the certainty-based marking of Moodle?</b> That applies to the whole quiz.</summary>
 
-### Answer modes
+<br>
 
-| Mode | Checks | Example |
-| --- | --- | --- |
-| Text | Words and phrases, with `*` as wildcard | Definitions, clinical terms |
-| Number | Value within a tolerance, optionally with units | 9.81 m/s^2 |
-| Pattern | A regular expression for the whole answer | Formulas, codes |
-| Two answers | Two texts that share one confidence choice | Diagnosis and treatment |
+Here it belongs to one question, next to any other types in the same quiz, and you decide how much it counts. Do not use both
+together: confidence would count twice.
 
-Every accepted answer can have its own credit and feedback.
+</details>
 
-### Answering and review
+<details>
+<summary><b>How much should confidence count?</b> Three presets, or your own values</summary>
 
-- Confidence input with three levels, five levels or a percentage with a slider
-- Display of the possible gain and loss under the choice, in marks when marks are shown and as a share of the mark
-  otherwise
-- Review badge with the calibration group, the confidence used and the net multiplier of the mark
-- Optional coaching tip in the feedback
+<br>
 
-### Authoring and analysis
+| Share of the mark | Guessing | Fairly sure | Certain |
+|---|---|---|---|
+| Classic (picture at the top) | 50 / 0 % | 75 / -25 % | 100 / -75 % |
+| Gentle | 70 / 0 % | 90 / 0 % | 100 / 0 % |
+| Safety critical | 50 / -10 % | 80 / -75 % | 100 / -200 % |
 
-- Payoff preview in the editing form, with the marks for right and wrong answers at every confidence level
-- *Edit these values* copies a preset into the custom multipliers as a starting point
-- Calibration page for each quiz
-- Moodle XML import and export
+The first figure is for a right answer, the second for a wrong one. Five levels or a percentage with a slider are possible too. The
+editing form shows all marks before you save.
 
-## Screenshots
+</details>
 
-| Percentage with slider | Review in the dark theme |
-| --- | --- |
-| ![Percentage input with slider and the possible gain and loss](docs/screenshots/student-slider.png) | ![Review badge and coaching tip in the dark theme](docs/screenshots/review-coaching-dark.png) |
+<details>
+<summary><b>What can be answered</b>: words, numbers with units, patterns, or two texts at once</summary>
 
-**Payoff preview in the editing form**
+<br>
 
-![Payoff preview in the editing form](docs/screenshots/author-payoff-preview.png)
+Every accepted answer can have its own credit and feedback. The two texts, such as diagnosis and treatment, share one confidence.
 
-**Confidence calibration of a quiz**
+</details>
 
-![Confidence calibration page of a quiz](docs/screenshots/calibration-report.png)
+<details>
+<summary><b>Limits</b>: changing the scale later, and quizzes with random questions</summary>
 
-## Compatibility
+<br>
 
-| | |
-| --- | --- |
-| Component | `qtype_confidence` |
-| Install path | `question/type/confidence` |
-| Moodle | 4.5 LTS to 5.3 LTS |
-| PHP | 8.1 or later, as required by the Moodle release |
-| Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.2 (stable) |
-| Dependencies | The short answer and numerical question types, which are part of Moodle |
+- Attempts cannot be regraded with a version that has another number of inputs or another kind of confidence.
+- If a quiz draws confidence questions only at random, the course shows no link to the calibration page. Open it from another quiz and
+  choose the quiz there.
+- The page includes at most 20,000 answers per quiz and says so when there are more.
+
+</details>
+
+**Install:** upload the [ZIP](https://github.com/Fliega/moodle-qtype_confidence/releases), or copy it to `question/type/confidence` (from Moodle 5.1
+`public/question/type/confidence`).
 
 ## Quality
 
-| What | How much, version 1.0.2 |
-| --- | --- |
-| Unit tests | 110 tests with 589 checks, on Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
-| Browser tests | 9 scenarios with 150 steps in Chrome on Moodle 5.3, among them accessibility checks |
-| Trial with realistic data | 300 students, 11 questions of all answer modes, two quizzes with about 300 attempts each: marks, reports, calibration page by role, regrading, backup and two restores, copy, course reset and deletion of personal data |
-| Security | Calibration page and reports opened as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers sent to the site |
+<details>
+<summary>110 unit tests, and two quizzes with 300 students. Not tried on Safari, nor with screen readers in this version.</summary>
 
-Not tested: Safari, screen readers in this version, and more than 300 students at the same moment. The figures do not
-replace a trial on your own site. The [test
-plan](https://github.com/Fliega/moodle-qtype_confidence/blob/main/docs/TEST_PLAN.md) describes all cases, the test data
-and the measured times.
+<br>
 
-## Installation
+| What | How much (version 1.0.2) |
+|---|---|
+| Unit tests | 110 tests with 589 checks, Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
+| Browser tests | 9 scenarios with 150 steps in Chrome, Moodle 5.3, among them accessibility checks |
+| Trial | 300 students, 11 questions of all answer modes, two quizzes with about 300 attempts each, with regrading, backup and restore |
+| Security | opened as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers |
 
-1. Download the ZIP file from the [releases page](https://github.com/Fliega/moodle-qtype_confidence/releases) and upload
-   it under *Site administration > Plugins > Install plugins*. Alternatively, copy the plugin to
-   `question/type/confidence` (`public/question/type/confidence` in Moodle 5.1 and later).
-2. Open *Site administration > Notifications*, or run `php admin/cli/upgrade.php`, and complete the installation.
-3. Optional: review the defaults for new questions, see [Configuration](#configuration).
+Also not tested: more than 300 students at the same moment. The [test
+plan](https://github.com/Fliega/moodle-qtype_confidence/blob/main/docs/TEST_PLAN.md) has all cases and measured times.
 
-## Configuration
+</details>
 
-*Site administration > Plugins > Question types > Confidence*
+---
 
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| Confidence input | Three levels | Confidence input of new questions |
-| Payoff preset | Classic | Payoff preset of new questions |
-| Negative marks | Never below zero | How new questions treat negative marks |
-| Require confidence | Yes | Whether an answer without a confidence choice counts as incomplete in new questions |
-| Show coaching tip | Yes | Whether the feedback tells students how well they judged their answer |
-
-## Scoring
-
-### Payoff matrix
-
-One multiplier for right and one for wrong answers per confidence level:
-
-| Preset | Low | Medium | High |
-| --- | --- | --- | --- |
-| Classic | 1 / 0 | 1.5 / -0.5 | 2 / -1.5 |
-| Gentle | 0.7 / 0 | 0.9 / 0 | 1 / 0 |
-| Safety critical | 0.5 / -0.1 | 0.8 / -0.75 | 1 / -2 |
-| Custom | own values | own values | own values |
-
-With five levels, the values in between are averages. With the percentage input, values below 67% count as low, 67% to
-80% as medium and values above 80% as high. Custom multipliers can range from -10 to 10.
-
-### Quadratic rule
-
-For a stated probability *p* and the highest multiplier *m*, a right answer earns *m* · (1 - (1 - *p*)²) and a wrong one
-costs *m* · *p*². With *Credit for honest doubt*, the classic Brier score 1 - (*y* - *p*)² is used instead, stretched
-between the lowest and the highest multiplier; *y* is 1 for a right and 0 for a wrong answer. A wrong answer given with
-0% confidence then earns the full mark, so this option is meant for practice only.
-
-### Scaling and negative marks
-
-- By default, all multipliers are scaled so that the best outcome is the full mark.
-- By default, marks never go below zero, and overconfidence then costs nothing. Negative marks can be allowed. They
-  take effect with deferred and immediate feedback; behaviours with several tries never go below zero.
-- An answer submitted without a confidence choice is marked with low confidence.
-
-## Calibration
-
-| Group | Confidence | Answer |
-| --- | --- | --- |
-| Mastery | Sure | Right |
-| Blind spot | Sure | Wrong |
-| Hesitant | Unsure | Right |
-| Aware | Unsure | Wrong |
-
-An answer counts as sure from 50% confidence and as right from half marks.
-
-- **Coaching tip.** The feedback in the review names the group of the answer and gives a short tip. It follows the review
-  option *Whether correct*. The net multiplier in the review badge is hidden while the marks are hidden.
-- **Confidence calibration page.** Teachers who can view quiz reports find *Confidence calibration* in the course
-  navigation, under *More* when space is short. For one quiz at a time, it shows the share of answers in each group, mean
-  correctness against mean confidence, a verdict per question and a recommended next step.
-- Only finished attempts count, previews do not. Results are cached and rebuilt when attempts change; *Refresh* rebuilds
-  them at once.
-- With separate groups, teachers without access to all groups see the numbers of their own group only.
-
-## Security and privacy
-
-- The plugin adds no capabilities and no web services. The question bank permissions of Moodle apply, and the calibration
-  page needs `mod/quiz:viewreports`. Viewing it logs the event *Confidence calibration viewed*.
-- Answers are stored by the Moodle question engine. The cached calibration reports hold totals only, no user data.
-- The last used form defaults of an author are stored as user preferences, which the privacy provider exports.
-
-## Backup and restore
-
-Course and activity backups contain the settings, accepted answers, answer feedback files and hints of confidence
-questions, and student attempts when user data is included. On restore, questions that already exist unchanged on the
-site are reused instead of copied. Values in an edited backup file are checked like form input.
-
-## Accessibility
-
-After moving to the confidence levels with the Tab key, the arrow keys or number keys select a level. Screen readers
-announce changes of the possible gain and loss. The interface uses the theme colours and works in dark mode. Behat tests
-include automated accessibility checks of the question, the payoff preview and the calibration page.
-
-## Known limitations
-
-- This question type must not be combined with the certainty-based marking behaviours of Moodle, because confidence would
-  count twice.
-- Attempts cannot be regraded with a version that has another number of inputs or another confidence input.
-- The course link to the calibration page appears when a quiz in the course contains a confidence question directly. A
-  quiz that draws confidence questions only at random can still be opened from the quiz menu on the page.
-- The calibration page includes at most 20,000 answers per quiz and shows a notice when more exist.
-
-## Support and contributing
-
-- Questions, bug reports and feature requests: [SUPPORT.md](SUPPORT.md)
-- Security problems: [SECURITY.md](SECURITY.md)
-- Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Version history: [CHANGELOG.md](CHANGELOG.md)
-
-## License
-
-Copyright 2026 [Fliega](https://github.com/Fliega). Licensed under the [GNU General Public License v3 or later](LICENSE).
-Provided without warranty; use at your own risk.
+[Reference](docs/reference.md) | [Changes](CHANGELOG.md) | [Help](SUPPORT.md) | [Security](SECURITY.md) | [Contribute](CONTRIBUTING.md) | GPL v3 or later, by [Fliega](http://fliega.com), no warranty
