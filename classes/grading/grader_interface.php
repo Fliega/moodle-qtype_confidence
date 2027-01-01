@@ -25,7 +25,7 @@ namespace qtype_confidence\grading;
  * scorer then applies the scaling and floor settings, which are the same for every strategy.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

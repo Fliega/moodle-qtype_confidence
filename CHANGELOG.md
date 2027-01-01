@@ -2,6 +2,15 @@
 
 All notable changes to this plugin are documented here.
 
+## 1.0.3
+
+- Numerical questions: a number with the wrong decimal sign, such as "9,81" on an English site, was read as 981 and marked
+  wrong. Students now get a message and can correct it. Tolerances in the editing form are checked in the same way.
+- The response history shows a confidence that was chosen without an answer, and an emptied answer.
+- Labels of two inputs keep signs such as "p<0.05".
+- The badge in the review shows marks only when they are the marks of the question, for example not after several tries.
+- A click on the slider counts as a choice, also where it already stands.
+
 ## 1.0.2
 
 - Fixed: with the dark colours of Moodle 5.3, the number in the chosen confidence level was dark grey on blue and hard to

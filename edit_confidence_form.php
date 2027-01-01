@@ -18,7 +18,7 @@
  * Editing form of the confidence question type.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -45,7 +45,7 @@ require_once($CFG->dirroot . '/question/type/confidence/questiontype.php');
  * Only the fields the chosen answer mode and scoring need are shown.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -132,7 +132,7 @@ class qtype_confidence_edit_form extends question_edit_form {
         foreach ([1, 2] as $blankno) {
             $name = 'blanklabel' . $blankno;
             $mform->addElement('text', $name, get_string('blanklabel', 'qtype_confidence', $blankno), ['size' => 40]);
-            $mform->setType($name, PARAM_TEXT);
+            $mform->setType($name, PARAM_RAW_TRIMMED);
             $mform->addRule($name, get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
             $mform->hideIf($name, 'answermode', 'neq', answer_evaluator::MULTIBLANK);
         }

@@ -30,7 +30,7 @@ require_once($CFG->dirroot . '/question/type/numerical/questiontype.php');
  * Checks responses against the accepted answers of a question.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -171,12 +171,44 @@ final class answer_evaluator {
     }
 
     /**
+     * Whether the text of a student is a number that can only be read in one way. Other modes take any text.
+     *
+     * @param string $text Text of the input.
+     * @return bool
+     */
+    public function is_readable(string $text): bool {
+        if ($this->mode !== self::NUMERICAL || $text === '') {
+            return true;
+        }
+        [$value] = (new \qtype_numerical_answer_processor([]))->apply_units(unit_config::comparable($text));
+        if ($value === null || !is_finite((float)$value)) {
+            return false;
+        }
+        // As in the numerical question type, a separator between thousands is refused instead of guessed.
+        return !str_contains($text, ',') || (self::decimal_sign() === ',' && !str_contains($text, '.'));
+    }
+
+    /**
+     * Decimal sign of the current language.
+     *
+     * @return string
+     */
+    public static function decimal_sign(): string {
+        return get_string('decsep', 'langconfig');
+    }
+
+    /**
      * Reads a number typed by a teacher in any local format.
      *
      * @param string $text Text.
      * @return float|null Null when it is not a plain number.
      */
     public static function parse_number(string $text): ?float {
+        $comma = self::decimal_sign() === ',';
+        if ($comma ? str_contains($text, ',') && str_contains($text, '.') : preg_match('/,(?!\d{3}(?!\d))/', $text)) {
+            // Moodle reads "9,81" as 981 where the comma separates thousands, and "1.234,5" as 1.2345 elsewhere.
+            return null;
+        }
         return (new self(self::NUMERICAL, [], false, 0, new unit_config()))->read_number(trim($text));
     }
 

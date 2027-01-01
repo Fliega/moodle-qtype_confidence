@@ -18,7 +18,7 @@
  * Question definition class of the confidence question type.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -44,7 +44,7 @@ require_once($CFG->dirroot . '/question/type/questionbase.php');
  * Responses hold "answer", for two inputs also "answer2", and "confidence".
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -174,6 +174,7 @@ class qtype_confidence_question extends question_graded_automatically {
     #[\Override]
     public function is_complete_response(array $response) {
         return !in_array('', $this->get_texts($response), true)
+            && $this->is_readable($response)
             && (!$this->requireconfidence || $this->get_chosen_confidence($response) !== null);
     }
 
@@ -186,7 +187,20 @@ class qtype_confidence_question extends question_graded_automatically {
             $key = $this->answermode === answer_evaluator::MULTIBLANK ? 'pleaseenterbothanswers' : 'pleaseenterananswer';
             return get_string($key, 'qtype_confidence');
         }
+        if (!$this->is_readable($response)) {
+            return get_string('pleaseenternumber', 'qtype_confidence', answer_evaluator::decimal_sign());
+        }
         return get_string('pleasechooseconfidence', 'qtype_confidence');
+    }
+
+    /**
+     * Whether the numbers of a response can be read. Only numerical questions expect one.
+     *
+     * @param array $response Response.
+     * @return bool
+     */
+    private function is_readable(array $response): bool {
+        return !in_array(false, array_map($this->evaluator->is_readable(...), $this->get_texts($response)), true);
     }
 
     #[\Override]
@@ -201,18 +215,19 @@ class qtype_confidence_question extends question_graded_automatically {
 
     #[\Override]
     public function summarise_response(array $response) {
-        if (!$this->is_gradable_response($response)) {
+        if (!array_intersect_key($response, $this->get_expected_data())) {
             return null;
         }
-        $summary = $this->summarise_answer($response);
+        // An emptied answer is an empty text. With null, the history of the attempt shows "Saved: {$a}".
+        $summary = $this->is_gradable_response($response) ? $this->summarise_answer($response) : '';
         $confidence = $this->get_chosen_confidence($response);
-        return $confidence === null ? $summary : $summary . ' [' . $this->scale->label($confidence) . ']';
+        return $confidence === null ? $summary : ltrim($summary . ' [' . $this->scale->label($confidence) . ']');
     }
 
     #[\Override]
     public function un_summarise_response(string $summary) {
         $confidence = null;
-        if (preg_match('/^(.*) \[([^\]]+)\]$/s', $summary, $matches)) {
+        if (preg_match('/^(?:(.*) )?\[([^\]]+)\]$/s', $summary, $matches)) {
             [, $summary, $confidence] = $matches;
         }
         $response = [];

@@ -18,7 +18,7 @@
  * Tests of the student and author interface.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -44,7 +44,7 @@ require_once($CFG->dirroot . '/question/type/confidence/tests/helper.php');
  * Tests of the confidence selector, the review badge and the payoff preview.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  *
@@ -162,6 +162,28 @@ final class output_test extends \qbehaviour_walkthrough_test_base {
         $this->render();
         $this->assertStringContainsString('data-qconf-result="blindspot"', $this->currentoutput);
         $this->assertStringNotContainsString('0.75', $this->currentoutput);
+    }
+
+    /**
+     * The badge never names other marks than the question: after several tries, or with a mark given by hand.
+     */
+    public function test_review_badge_agrees_with_the_mark(): void {
+        $marks = fn(): string => (new review_badge($this->quba->get_question_attempt($this->slot), $this->displayoptions))
+            ->export_for_template($this->core_renderer())['marks'];
+        $this->start_attempt_at_question(helper::make('text'), 'interactive', 3);
+        $this->process_submission(['answer' => 'osmosis', 'confidence' => '3', '-submit' => 1]);
+        $this->assertSame('', $marks());
+        $this->process_submission(['-tryagain' => 1]);
+        $this->process_submission(['answer' => 'photosynthesis', 'confidence' => '3', '-submit' => 1]);
+        $this->check_current_mark(2);
+        $this->assertSame('', $marks());
+
+        $this->start_attempt_at_question(helper::make('text'), 'deferredfeedback', 3);
+        $this->process_submission(['answer' => 'osmosis', 'confidence' => '3']);
+        $this->finish();
+        $this->assertSame('−2.25 of 3 marks', $marks());
+        $this->manual_grade('Well argued.', 3, FORMAT_HTML);
+        $this->assertSame('', $marks());
     }
 
     /**

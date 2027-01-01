@@ -18,7 +18,7 @@
  * English strings of the confidence question type.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -135,6 +135,7 @@ $string['payoffwrong'] = 'Wrong';
 $string['pleasechooseconfidence'] = 'Please choose how sure you are.';
 $string['pleaseenterananswer'] = 'Please enter an answer.';
 $string['pleaseenterbothanswers'] = 'Please fill in both answers.';
+$string['pleaseenternumber'] = 'Enter a number such as 1234{$a}5, without a separator between the thousands.';
 $string['pluginname'] = 'Confidence';
 $string['pluginname_help'] = 'Students give a short answer and say how sure they are. The mark depends on both, so knowing what you know pays off and confident errors stand out.';
 $string['pluginnameadding'] = 'Adding a confidence question';

@@ -35,7 +35,7 @@ require_once($CFG->dirroot . '/question/type/confidence/edit_confidence_form.php
  * Tests for the editing form.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  *
@@ -85,6 +85,17 @@ final class edit_form_test extends \advanced_testcase {
     }
 
     /**
+     * A label with a comparison sign is stored as it was typed.
+     */
+    public function test_labels_are_not_cut(): void {
+        $form = (new \ReflectionProperty(\moodleform::class, '_form'))->getValue($this->form('multiblank'));
+        foreach (['blanklabel1', 'blanklabel2'] as $name) {
+            $type = $form->getCleanType($name, '');
+            $this->assertSame('p<0.05 & n>3', clean_param(' p<0.05 & n>3 ', $type));
+        }
+    }
+
+    /**
      * Cases with one mistake each.
      *
      * @return array
@@ -96,6 +107,8 @@ final class edit_form_test extends \advanced_testcase {
             'second input without full mark' => ['multiblank', ['fraction' => [1, 0.5, 0.5]], 'answeroptions[0]'],
             'broken pattern' => ['regex', ['answer' => ['(', 'O']], 'answeroptions[0]'],
             'not a number' => ['numerical', ['answer' => ['nine', '1']], 'answeroptions[0]'],
+            'decimal comma' => ['numerical', ['answer' => ['9,81', '1']], 'answeroptions[0]'],
+            'tolerance with a comma' => ['numerical', ['tolerance' => '0,1'], 'tolerance'],
             'negative tolerance' => ['numerical', ['tolerance' => '-1'], 'tolerance'],
             'units missing' => ['numerical', ['units' => ''], 'units'],
             'units broken' => ['numerical', ['units' => 'm = x'], 'units'],

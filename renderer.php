@@ -18,7 +18,7 @@
  * Renderer of the confidence question type.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -33,7 +33,7 @@ use qtype_confidence\output\review_badge;
  * Generates the output for confidence questions.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -107,7 +107,9 @@ class qtype_confidence_renderer extends qtype_renderer {
             $icon = $this->feedback_image($fraction);
         }
         $label = isset($question->blanklabels[$blankno])
-            ? format_string($question->blanklabels[$blankno]) : get_string('answer', 'question');
+            // Without this, Moodle takes the rest of "p<0.05" for a tag and cuts it off.
+            ? format_string(preg_replace('~<(?!/?[a-z][^<>]*>)~i', '&lt;', $question->blanklabels[$blankno]))
+            : get_string('answer', 'question');
         return html_writer::div(
             html_writer::label($options->add_question_identifier_to_label($label, true), $name, false, ['class' => 'me-2'])
                 . html_writer::empty_tag('input', $attributes) . $icon,
