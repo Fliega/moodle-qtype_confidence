@@ -2,6 +2,10 @@
 
 All notable changes to this plugin are documented here.
 
+## 1.0.4
+
+- Every template and stylesheet names its copyright holder and licence, as Moodle asks for. Nothing changes in use.
+
 ## 1.0.3
 
 - Numerical questions: a number with the wrong decimal sign, such as "9,81" on an English site, was read as 981 and marked
