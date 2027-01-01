@@ -51,7 +51,7 @@ Every accepted answer can have its own credit and feedback.
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.3 (stable) |
+| Release | 1.0.4 (stable) |
 | Dependencies | The short answer and numerical question types, which are part of Moodle |
 
 ## Configuration
