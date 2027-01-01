@@ -87,3 +87,56 @@ Feature: Preview a confidence question
     And I press "Check"
     Then I should see "Mastery (high confidence, right)"
     And I should not see "Your calibration"
+
+  @javascript @_switch_window
+  Scenario: A number with a decimal comma is named before it costs marks
+    When I am on the "confidence-002" "core_question > preview" page logged in as teacher
+    And I set the following fields to these values:
+      | behaviour | immediatefeedback |
+    And I press "Save preview options and start again"
+    And I set the field with xpath "//input[contains(@id, '1_answer')]" to "9,81"
+    And I set the field "How sure are you, in percent?" to "90"
+    And I press "Check"
+    Then I should see "Enter a number such as 1234.5"
+    And I should see "If right: +0.99 marks"
+    And I should not see "Blind spot"
+    And I set the field with xpath "//input[contains(@id, '1_answer')]" to "9.81"
+    And I press "Check"
+    And I should see "Mastery (high confidence, right)"
+
+  @javascript
+  Scenario: Answers and confidence are kept while a student moves through the quiz
+    Given the following "users" exist:
+      | username |
+      | student  |
+    And the following "course enrolments" exist:
+      | user    | course | role    |
+      | student | C1     | student |
+    And the following "activities" exist:
+      | activity | name   | course | idnumber | preferredbehaviour |
+      | quiz     | Quiz 1 | C1     | quiz1    | deferredfeedback   |
+    And the following "questions" exist:
+      | questioncategory | qtype     | name     |
+      | Test questions   | truefalse | Last one |
+    And quiz "Quiz 1" contains the following questions:
+      | question       | page |
+      | confidence-001 | 1    |
+      | confidence-002 | 1    |
+      | Last one       | 2    |
+    When I am on the "Quiz 1" "quiz activity" page logged in as student
+    And I press "Attempt quiz"
+    And I set the field with xpath "//input[contains(@id, ':1_answer')]" to "p<0.05 & more"
+    And I click on "High (certain)" "text"
+    And I set the field with xpath "//input[contains(@id, ':2_confidence')]" to "70"
+    And I press "Next page"
+    And I press "Previous page"
+    Then the field with xpath "//input[contains(@id, ':1_answer')]" matches value "p<0.05 & more"
+    And I should see "If right: +1 marks"
+    And the field with xpath "//input[contains(@id, ':2_confidence')]" matches value "70"
+    And the field with xpath "//input[contains(@id, ':2_answer')]" matches value ""
+    And I press "Next page"
+    And I press "Finish attempt ..."
+    And I should see "Not yet answered"
+    And I press "Submit all and finish"
+    And I click on "Submit all and finish" "button" in the "Submit all your answers and finish?" "dialogue"
+    And I should see "Blind spot (high confidence, wrong)"

@@ -78,16 +78,17 @@ Every accepted answer can have its own credit and feedback. The two texts, such 
 ## Quality
 
 <details>
-<summary>110 unit tests, and two quizzes with 300 students. Not tried on Safari, nor with screen readers in this version.</summary>
+<summary>121 unit tests, and two quizzes with 300 students. Not tried on Safari, nor with screen readers in this version.</summary>
 
 <br>
 
-| What | How much (version 1.0.2) |
+| What | How much (version 1.0.3) |
 |---|---|
-| Unit tests | 110 tests with 589 checks, Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
-| Browser tests | 9 scenarios with 150 steps in Chrome, Moodle 5.3, among them accessibility checks |
-| Trial | 300 students, 11 questions of all answer modes, two quizzes with about 300 attempts each, with regrading, backup and restore |
-| Security | opened as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers |
+| Unit tests | 121 tests with 813 checks, Moodle 4.5 and 5.3, each on PostgreSQL and MariaDB |
+| Browser tests | 11 scenarios with 194 steps in Chrome, Moodle 4.5 and 5.3, among them accessibility checks |
+| JavaScript tests | 9 tests of the confidence input in Node.js 22 |
+| Trial (1.0.2) | 300 students, 11 questions of all answer modes, two quizzes with about 300 attempts each, with regrading, backup and restore |
+| Security (1.0.2) | opened as teacher, tutor of one group, teacher without a group, student and visitor; broken, invented and very large answers |
 
 Also not tested: more than 300 students at the same moment. The [test
 plan](https://github.com/Fliega/moodle-qtype_confidence/blob/main/docs/TEST_PLAN.md) has all cases and measured times.

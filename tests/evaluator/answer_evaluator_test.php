@@ -29,7 +29,7 @@ use qtype_confidence\local\unit_config;
  * Tests for checking answers in every mode.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  *
@@ -160,6 +160,11 @@ final class answer_evaluator_test extends \advanced_testcase {
         $this->assertFalse(answer_evaluator::is_valid_pattern('a)('));
         $this->assertFalse(answer_evaluator::is_valid_pattern('a)|(b'));
         $this->assertSame(-1250.5, answer_evaluator::parse_number(' -1,250.5 '));
+        $this->assertSame(1234567.0, answer_evaluator::parse_number('1,234,567'));
+        // A decimal comma would become 1 or 981 without a word.
+        foreach (['0,1', '9,81', '1,23', '1,2345', ','] as $text) {
+            $this->assertNull(answer_evaluator::parse_number($text), $text);
+        }
         $this->assertNull(answer_evaluator::parse_number('5 kg'));
         $this->assertNull(answer_evaluator::parse_number(''));
     }

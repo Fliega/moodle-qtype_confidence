@@ -21,6 +21,7 @@ namespace qtype_confidence;
 use PHPUnit\Framework\Attributes\CoversClass;
 use qtype_confidence_test_helper as helper;
 use question_bank;
+use qtype_confidence\evaluator\answer_evaluator;
 use question_state;
 
 defined('MOODLE_INTERNAL') || die();
@@ -34,7 +35,7 @@ require_once($CFG->dirroot . '/question/type/confidence/tests/helper.php');
  * Tests for the question definition.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  *
@@ -87,6 +88,72 @@ final class question_test extends \advanced_testcase {
     }
 
     /**
+     * A number that cannot be read, or in two ways, is named before it costs marks.
+     */
+    public function test_unreadable_numbers(): void {
+        $question = helper::make('numerical');
+        $message = get_string('pleaseenternumber', 'qtype_confidence', '.');
+        foreach (['9,81', '1,234.5', 'nine', '1e999', ',', 'm/s^2'] as $text) {
+            $response = ['answer' => $text, 'confidence' => '80'];
+            $this->assertFalse($question->is_complete_response($response), $text);
+            $this->assertSame($message, $question->get_validation_error($response), $text);
+            // At the end of the attempt it is marked like any other answer.
+            $this->assertTrue($question->is_gradable_response($response), $text);
+            $this->assertEquals(question_state::$gradedwrong, $question->grade_response($response)[1], $text);
+        }
+        foreach (['9.81', '-3', '.5', "1\u{00A0}234.5", '981·10⁻²', '9.81 kg'] as $text) {
+            $this->assertTrue($question->is_complete_response(['answer' => $text, 'confidence' => '80']), $text);
+        }
+        $this->assertTrue(helper::make('text')->is_complete_response(['answer' => '9,81', 'confidence' => '1']));
+    }
+
+    /**
+     * Where the comma is the decimal sign, it is read as one.
+     */
+    public function test_decimal_comma_of_the_language(): void {
+        global $CFG;
+        $question = helper::make('numerical');
+        $folder = $CFG->langlocalroot . '/en_local';
+        check_dir_exists($folder);
+        file_put_contents(
+            $folder . '/langconfig.php',
+            "<?php defined('MOODLE_INTERNAL') || die();\n\$string['decsep'] = ',';\n\$string['thousandssep'] = '.';\n"
+        );
+        try {
+            get_string_manager()->reset_caches();
+            foreach (['9,81' => 1.0, '9.81' => 1.0, '1.234,5' => null] as $text => $accuracy) {
+                $response = ['answer' => (string)$text, 'confidence' => '80'];
+                $this->assertSame($accuracy !== null, $question->is_complete_response($response), (string)$text);
+                if ($accuracy !== null) {
+                    $this->assertSame($accuracy, $question->evaluate($response)->accuracy, (string)$text);
+                }
+            }
+            $this->assertStringContainsString('1234,5', $question->get_validation_error(['answer' => '1.234,5']));
+            $this->assertSame(0.1, answer_evaluator::parse_number('0,1'));
+            $this->assertNull(answer_evaluator::parse_number('1.234,5'));
+        } finally {
+            unlink($folder . '/langconfig.php');
+            get_string_manager()->reset_caches();
+        }
+    }
+
+    /**
+     * Strange and very long answers are marked as wrong without an error.
+     */
+    public function test_strange_answers(): void {
+        foreach (helper::SAMPLES as $which) {
+            $question = helper::make($which);
+            foreach ([str_repeat('9', 100000), "\0", "a\x01b", '[[', '(', "\u{1F600}", '0', '<script>', '{$a}'] as $text) {
+                $response = ['answer' => $text, 'answer2' => $text, 'confidence' => '-1'];
+                $fraction = $question->grade_response($response)[0];
+                $this->assertGreaterThanOrEqual($question->get_min_fraction(), $fraction);
+                $this->assertLessThan(1, $fraction);
+                $this->assertIsString($question->summarise_response($response));
+            }
+        }
+    }
+
+    /**
      * Changing only the confidence is a new response.
      */
     public function test_is_same_response(): void {
@@ -104,7 +171,13 @@ final class question_test extends \advanced_testcase {
         $question = helper::make('multiblank');
         $response = ['answer' => 'flu', 'answer2' => 'rest', 'confidence' => '2'];
         $this->assertSame('Diagnosis: flu; Treatment: rest [Medium (fairly sure)]', $question->summarise_response($response));
-        $this->assertNull($question->summarise_response(['confidence' => '2']));
+        // Only the confidence, nothing at all, and no data of this question.
+        $this->assertSame('[Medium (fairly sure)]', $question->summarise_response(['confidence' => '2']));
+        $this->assertSame(['answer' => '', 'answer2' => '', 'confidence' => '2'], $question->un_summarise_response(
+            $question->summarise_response(['confidence' => '2'])
+        ));
+        $this->assertSame('', $question->summarise_response(['answer' => ' ', 'answer2' => '', 'confidence' => '']));
+        $this->assertNull($question->summarise_response([]));
         $this->assertSame('Diagnosis: pneumonia; Treatment: antibiotic', $question->get_right_answer_summary());
         $this->assertSame('9.81 m/s^2', helper::make('numerical')->get_right_answer_summary());
         $this->assertSame('H2O', helper::make('regex')->get_right_answer_summary());

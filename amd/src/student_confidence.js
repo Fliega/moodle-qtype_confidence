@@ -19,7 +19,7 @@
  * The marks at stake come from the server, so nothing here knows the grading rules.
  *
  * @module     qtype_confidence/student_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -67,18 +67,26 @@ const initSlider = (root, outcomes) => {
     const range = root.querySelector('[data-qconf-range]');
     const number = root.querySelector('[data-qconf-number]');
     range.hidden = false;
-    range.addEventListener('input', () => {
-        number.value = range.value;
-        number.dispatchEvent(new Event('change', {bubbles: true}));
+    const take = () => {
+        if (number.value !== range.value) {
+            number.value = range.value;
+            number.dispatchEvent(new Event('change', {bubbles: true}));
+        }
         showRisk(root, outcomes, range.value);
-    });
-    number.addEventListener('input', () => {
+    };
+    range.addEventListener('input', take);
+    // A click on the handle where it stands changes nothing for the browser, but it is a choice.
+    range.addEventListener('click', take);
+    const read = () => {
         const value = readPercent(number.value);
         if (value !== null) {
             range.value = value;
         }
         showRisk(root, outcomes, value);
-    });
+    };
+    number.addEventListener('input', read);
+    // After "Back" or a reload, the browser may have filled in a later choice than the page was made with.
+    read();
 };
 
 /**
@@ -94,6 +102,8 @@ const initLevels = (root, outcomes) => {
             showRisk(root, outcomes, e.target.value);
         }
     });
+    // After "Back" or a reload, the browser may have filled in a later choice than the page was made with.
+    showRisk(root, outcomes, radios.find((radio) => radio.checked)?.value ?? null);
     root.addEventListener('keydown', (e) => {
         if (e.altKey || e.ctrlKey || e.metaKey || !radios.includes(e.target) || !/^[1-9]$/.test(e.key)) {
             return;

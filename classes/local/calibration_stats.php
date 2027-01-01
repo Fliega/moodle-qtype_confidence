@@ -24,7 +24,7 @@ use qtype_confidence\evaluator\calibration_helper;
  * Running totals of calibration groups, correctness and stated confidence for a set of responses.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

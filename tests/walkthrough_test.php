@@ -34,7 +34,7 @@ require_once($CFG->dirroot . '/question/type/confidence/tests/helper.php');
  * Walks attempts through the question engine.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  *
@@ -94,6 +94,66 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->finish();
         $this->check_current_state(question_state::$gradedright);
         $this->check_current_mark(1);
+    }
+
+    /**
+     * The history names every step, also a confidence without an answer and an answer that was taken back.
+     */
+    public function test_history(): void {
+        $this->start_attempt_at_question(helper::make('text'), 'deferredfeedback', 2);
+        $this->process_submission(['answer' => '', 'confidence' => '3']);
+        $this->check_current_state(question_state::$todo);
+        $this->process_submission(['answer' => 'osmosis', 'confidence' => '3']);
+        $this->process_submission(['answer' => '', 'confidence' => '']);
+        $attempt = $this->get_question_attempt();
+        $actions = array_map([$attempt, 'summarise_action'], iterator_to_array($attempt->get_step_iterator(), false));
+        $this->assertSame('Saved: [High (certain)]', $actions[1]);
+        $this->assertSame('Saved: osmosis [High (certain)]', $actions[2]);
+        $this->assertStringNotContainsString('{$a}', implode(' ', $actions));
+        $this->finish();
+        $this->check_current_state(question_state::$gaveup);
+    }
+
+    /**
+     * An unreadable number uses up no try, and the message says how to write it.
+     */
+    public function test_unreadable_number_in_interactive(): void {
+        $this->start_attempt_at_question(helper::make('numerical'), 'interactive', 3);
+        $this->process_submission(['answer' => '9,81', 'confidence' => '100', '-submit' => 1]);
+        $this->check_current_state(question_state::$invalid);
+        $this->render();
+        $this->assertStringContainsString(get_string('pleaseenternumber', 'qtype_confidence', '.'), $this->currentoutput);
+        $this->process_submission(['answer' => '9.81', 'confidence' => '100', '-submit' => 1]);
+        $this->check_current_mark(3);
+    }
+
+    /**
+     * Labels with a comparison sign stay whole, and tags never reach the page.
+     */
+    public function test_labels(): void {
+        $question = helper::make('multiblank', [
+            'blanklabel1' => 'p<0.05 & n>3', 'blanklabel2' => '<b onclick="x()">Dose</b> <3 mg',
+        ]);
+        $this->start_attempt_at_question($question, 'deferredfeedback', 2);
+        $this->render();
+        $this->assertStringContainsString('p&lt;0.05 &amp; n&gt;3', $this->currentoutput);
+        $this->assertStringContainsString('Dose &lt;3 mg', $this->currentoutput);
+        $this->assertStringNotContainsString('onclick', $this->currentoutput);
+    }
+
+    /**
+     * Before the end, the page says nothing about the accepted answers or the group of the answer.
+     */
+    public function test_nothing_leaks_before_the_end(): void {
+        foreach (['deferredfeedback', 'interactive'] as $behaviour) {
+            $this->start_attempt_at_question(helper::make('text'), $behaviour, 2);
+            $this->process_submission(['answer' => 'osmosis', 'confidence' => '3']);
+            $this->displayoptions->hide_all_feedback();
+            $this->render();
+            foreach (['photo', 'No.', 'Well done', 'chapter', 'blindspot', 'qconf-badge'] as $text) {
+                $this->assertStringNotContainsString($text, $this->currentoutput);
+            }
+        }
     }
 
     /**

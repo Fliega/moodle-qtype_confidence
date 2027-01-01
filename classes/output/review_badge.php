@@ -18,7 +18,7 @@
  * Summary of the confidence result in the review.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -39,7 +39,7 @@ use templatable;
  * Correctness, chosen confidence and the multiplier they led to.
  *
  * @package    qtype_confidence
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -85,7 +85,9 @@ final class review_badge implements renderable, templatable {
             return $context;
         }
         $context['multiplier'] = get_string('reviewmultiplier', 'qtype_confidence', confidence_selector::signed($fraction, 2));
-        if ($maxmark > 0) {
+        $mark = $this->qa->get_mark();
+        // After several tries or with a mark given by hand, the question got another mark than the answer earns by itself.
+        if ($maxmark > 0 && $mark !== null && abs((float)$mark - $fraction * $maxmark) < 0.00001) {
             $decimals = (int)$this->options->markdp;
             $context['marks'] = get_string('reviewmarks', 'qtype_confidence', (object)[
                 'mark' => confidence_selector::signed($fraction * $maxmark, $decimals),
